@@ -137,10 +137,10 @@ const galleryState = {
   modalIndex: 0,
 };
 
-const bibtex = `@article{zhao2026frechetforcing,
-  title   = {Fr{\\'e}chet Forcing: Training Long-Horizon Streaming World Models from Short Clips},
-  author  = {Zhao, Yian and Yan, Yu and Guo, Hongcan and Zheng, Ruochong and Zhang, Jian and Chen, Jie},
-  journal = {arXiv preprint},
+const bibtex = `@article{hou2026frechetforcing,
+  title   = {Fr{\\'e}chet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models},
+  author  = {Hou, Xuehan and Zhao, Yian and Yan, Yu and Guo, Hongcan and Zhao, Xiaoyan and Liu, Chang and Zhang, Jian and Chen, Jie},
+  journal = {arXiv preprint arXiv:2610.25666},
   year    = {2026}
 }`;
 

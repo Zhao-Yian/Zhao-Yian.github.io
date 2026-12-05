@@ -8,7 +8,7 @@
       content="Fréchet Forcing trains long-horizon streaming video world models from short clips using Fréchet-distance objectives against real data — requiring no teacher, no online critic, and no long videos."
     />
     <meta name="theme-color" content="#f6f5f1" />
-    <title>Fréchet Forcing: Training Long-Horizon Streaming World Models from Short Clips</title>
+    <title>Fréchet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -45,7 +45,7 @@
           <p class="paper-label">Research project · 2026</p>
           <h1>
             <span>Fréchet Forcing:</span>
-            Training Long-Horizon Streaming World Models from Short Clips
+            Distribution-Level Supervision for Long-Horizon Streaming World Models
           </h1>
           <p class="hero-summary">
             Fine-tuning streaming video world models on their own rollouts against real-data
@@ -56,6 +56,7 @@
 
           <div class="link-row">
             <a class="button primary" href="assets/paper.pdf" target="_blank" rel="noopener">Paper</a>
+            <a class="button" href="https://arxiv.org/abs/2610.25666" target="_blank" rel="noopener">arXiv</a>
             <a class="button" href="https://github.com/zhao-yian/Frechet_Forcing" target="_blank" rel="noopener">Code</a>
             <a class="button" href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank" rel="noopener">Models</a>
             <button class="button" type="button" data-copy-citation>Copy citation</button>
@@ -72,8 +73,8 @@
               <span>GPU-hours fine-tuning (225 steps)</span>
             </div>
             <div>
-              <strong>25× / 2.7×</strong>
-              <span>Final-bin FVD reduction (DROID / Sekai)</span>
+              <strong>2,013 → 72.5</strong>
+              <span>DROID final-bin FVD (28× reduction)</span>
             </div>
           </div>
         </div>
@@ -137,30 +138,32 @@
               and <em>reality matching</em>.
             </p>
             <p>
-              Fine-tuning <code>MiniWorld-1B</code> (pretrained on 253-frame clips) for at most
-              36 GPU-hours on 381-frame clips yields <code>MiniWorld-1B-FF</code>, whose
-              rollouts remain stable beyond 4,000 frames (&gt;10× the fine-tuning horizon) and
-              accurately follow robot and camera commands.
+              Extensive experiments on <code>LingBot-World 2.0</code> and <code>MiniWorld</code>
+              demonstrate that fine-tuning on just 381-frame clips enables high-fidelity
+              generation and accurate instruction following beyond 4,000 frames (&gt;10× the
+              fine-tuning horizon), reducing late-horizon DROID FVD from 2,013.3 to 72.5.
             </p>
           </div>
         </div>
 
         <figure class="paper-figure teaser-figure reveal">
-          <button type="button" data-expand-src="assets/fig_teaser.png" data-expand-alt="4,000-frame rollouts comparing MiniWorld-1B and MiniWorld-1B-FF" aria-label="Expand teaser figure">
+          <button type="button" data-expand-src="assets/fig_teaser.png" data-expand-alt="Long-horizon generation from short-clip supervision on MiniWorld (DROID) and LingBot-World 2.0 (Sekai)" aria-label="Expand teaser figure">
             <img
               src="assets/fig_teaser.png"
-              alt="4,000-frame chunk-by-chunk rollouts comparing MiniWorld-1B and MiniWorld-1B-FF on DROID and Sekai"
+              alt="Long-horizon scene fidelity on MiniWorld (DROID) through frame 4,000 and late-horizon instruction following on LingBot-World 2.0 after 3,581 frames"
               loading="lazy"
             />
             <span>Click to expand</span>
           </button>
           <figcaption>
-            <strong>4,000-frame chunk-by-chunk rollouts from a single real frame.</strong>
-            Two DROID manipulation episodes (top four rows) and one Sekai exploration scene
-            (bottom two rows). Pretrained <code>MiniWorld-1B</code> (253-frame horizon) suffers
-            from spreading lattice artifacts on DROID and fades to black on Sekai within
-            1,000 frames. <code>MiniWorld-1B-FF</code>, fine-tuned with Fréchet Forcing on
-            381-frame clips, stays coherent through frame 4,000.
+            <strong>Long-horizon generation from short-clip supervision (Figure 1).</strong>
+            (a) <em>Long-horizon scene fidelity:</em> Given the same initial observation and action
+            sequence on DROID, the base <code>MiniWorld</code> model develops severe texture
+            artifacts, while <code>MiniWorld-FF</code> maintains high-fidelity scene appearance
+            through frame 4,000.
+            (b) <em>Long-horizon instruction following:</em> On <code>LingBot-World 2.0</code>,
+            Fréchet Forcing executes late turn commands (turning left or right after 3,581 frames),
+            whereas the base model washes out into a noisy haze and fails to respond.
           </figcaption>
         </figure>
 
@@ -494,7 +497,7 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
               <span>Click to expand</span>
             </button>
             <figcaption>
-              <strong>Realism and stability across 4,001 frames (Figure 2).</strong>
+              <strong>Realism and stability across 4,001 frames.</strong>
               Top: DROID robot manipulation. Bottom: Sekai camera-controlled exploration.
               While <code>MiniWorld-1B</code> and <code>FM-only</code> degrade sharply right
               after the 253-frame pretraining horizon, <code>MiniWorld-1B-FF</code> keeps
@@ -858,7 +861,7 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
             <span>Click to expand</span>
           </button>
           <figcaption>
-            <strong>Diagnostic probes across training steps (Figure 3).</strong>
+            <strong>Diagnostic probes across training steps.</strong>
             <strong>(a) Context dependence:</strong> Regression slope of each rollout's mean
             latent feature on its own ground truth in frames 765–933 (1 = full preservation).
             <strong>(b) Gradient–statistic alignment:</strong> Cosine similarity between the
@@ -906,10 +909,10 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
           </div>
           <button class="button" type="button" data-copy-citation>Copy BibTeX</button>
         </div>
-        <pre><code id="bibtex">@article{zhao2026frechetforcing,
-  title   = {Fr{\'e}chet Forcing: Training Long-Horizon Streaming World Models from Short Clips},
-  author  = {Zhao, Yian and Yan, Yu and Guo, Hongcan and Zheng, Ruochong and Zhang, Jian and Chen, Jie},
-  journal = {arXiv preprint},
+        <pre><code id="bibtex">@article{hou2026frechetforcing,
+  title   = {Fr{\'e}chet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models},
+  author  = {Hou, Xuehan and Zhao, Yian and Yan, Yu and Guo, Hongcan and Zhao, Xiaoyan and Liu, Chang and Zhang, Jian and Chen, Jie},
+  journal = {arXiv preprint arXiv:2610.25666},
   year    = {2026}
 }</code></pre>
       </section>
@@ -918,10 +921,11 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
     <footer class="page-width">
       <div>
         <a class="wordmark" href="#top"><span class="wordmark-mark"></span>Fréchet Forcing</a>
-        <p>Training long-horizon streaming video world models from short clips.</p>
+        <p>Distribution-level supervision for long-horizon streaming world models.</p>
       </div>
       <div class="footer-links">
         <a href="assets/paper.pdf" target="_blank" rel="noopener">Paper</a>
+        <a href="https://arxiv.org/abs/2610.25666" target="_blank" rel="noopener">arXiv</a>
         <a href="https://github.com/zhao-yian/Frechet_Forcing" target="_blank" rel="noopener">Code</a>
         <a href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank" rel="noopener">Models</a>
         <a href="https://zhao-yian.github.io/MiniWorld/" target="_blank" rel="noopener">MiniWorld</a>
