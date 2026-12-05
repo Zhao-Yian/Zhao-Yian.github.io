@@ -1,896 +1,1338 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
-<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-		<meta name="keywords" content="Yian Zhao, Zhao Yian, zhaoyian, 赵祎安, DUT, PKU, Peking University"> 
-		<meta name="description" content="Yian Zhao&#39;s Home">
-		<meta name="google-site-verification" content="yy_3iiS_X6pJdegdwitJMrH0LRLHXwpjrV9RKLXxKjg">
-		<meta name="google-site-verification" content="yy_3iiS_X6pJdegdwitJMrH0LRLHXwpjrV9RKLXxKjg">
-		<link rel="stylesheet" href="./css/jemdoc.css" type="text/css">
-		<title>Yian Zhao (赵祎安)</title>
-		<style>
-			table {
-				border-collapse: collapse;
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="keywords" content="Yian Zhao, Zhao Yian, zhaoyian, 赵祎安, PKU, Peking University">
+	<meta name="description" content="Yian Zhao's Home">
+	<meta name="google-site-verification" content="yy_3iiS_X6pJdegdwitJMrH0LRLHXwpjrV9RKLXxKjg">
+	<meta name="google-site-verification" content="RmRCKoAXAT6rtzTsOTkyvuJiKVINXoP9VDPktJ0Hl3Q">
+	<link rel="stylesheet" href="./css/jemdoc.css" type="text/css">
+	<title>Yian Zhao (赵祎安)</title>
+	<script>
+		(function() {
+			var saved = localStorage.getItem('yian-theme');
+			if (saved === 'light' || saved === 'dark') {
+				document.documentElement.setAttribute('data-theme', saved);
 			}
-			.smaller-image {
-			width: 20%;
-			}
-			.container {
-				position: relative;
-				display: inline-block;   
-			}
+		})();
+	</script>
+	<style>
+		:root,
+		[data-theme="dark"] {
+			--bg-start: #1a1e1c;
+			--bg-mid: #1c211f;
+			--bg-end: #181c1a;
+			--bg-glow-1: rgba(58, 96, 78, 0.14);
+			--bg-glow-2: rgba(48, 78, 64, 0.10);
+			--surface: #212624;
+			--surface-card: #272d2a;
+			--surface-card-hover: #2d3430;
+			--surface-soft: #232926;
+			--surface-nav: rgba(33, 38, 36, 0.88);
+			--surface-hero: linear-gradient(145deg, #282f2c 0%, #232926 100%);
+			--surface-featured: linear-gradient(135deg, #26302b 0%, #232b27 100%);
+			--surface-pill: rgba(255, 255, 255, 0.05);
+			--surface-plate: #eef1ef;
+			--surface-video: #161a18;
+			--primary: #9ab9a8;
+			--primary-dark: #c4dacd;
+			--primary-mid: #436b58;
+			--primary-soft: rgba(255, 255, 255, 0.07);
+			--primary-soft-hover: rgba(154, 185, 168, 0.15);
+			--btn-grad: #2b4237;
+			--btn-grad-hover: #355244;
+			--btn-border: rgba(154, 185, 168, 0.28);
+			--heading: #eff3f0;
+			--text: #d0d7d3;
+			--text-muted: #98a29d;
+			--nav-link: #c2cbc6;
+			--nav-link-hover: #f2f5f3;
+			--border: rgba(255, 255, 255, 0.09);
+			--border-strong: rgba(255, 255, 255, 0.18);
+			--divider-dash: rgba(255, 255, 255, 0.08);
+			--shadow-body: 0 22px 56px rgba(0, 0, 0, 0.34);
+			--shadow-card: 0 8px 22px rgba(0, 0, 0, 0.16);
+			--shadow-card-hover: 0 14px 30px rgba(0, 0, 0, 0.24);
+			--accent-warm: #ddb084;
+			--accent-warm-bg: rgba(221, 176, 132, 0.12);
+			--accent-warm-border: rgba(221, 176, 132, 0.26);
+			--scrollbar-thumb: rgba(255, 255, 255, 0.16);
+			--scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+		}
 
-			.image {
-				display: block;
-				border-radius: 10px;
-				max-width: 100%;
-			}
-			.video-label {
-				position: absolute;
-				top: 5px;
-				left: 5px;
-				background-color: #ea3323;
-				color: white;
-				padding: 0px 10px;
-				border-radius: 3px;
-				font-weight: bold;
-				box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-				width: 40px;
-				height: 20px;
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				font-size:small;
-			}
-			.research-hightlight {
-				display: grid;
-				grid-template-columns: repeat(2, 1fr); /* 5列 */
-				/* grid-template-rows: repeat(4, 1fr);  */
-				gap: 10px; /* 网格项之间的间隙 */
-			}
-			.arxiv-label {
-				position: absolute;
-				top: 10px;
-				left: -5px;
-				background-color: #a624a6;
-				color: white;
-				padding: 0px 10px;
-				border-radius: 3px;
-				font-weight: bold;
-				box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-				width: 40px;
-				height: 20px;
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				font-size:x-small;
-			}
-			.top-nav {
-				position: sticky;
-				top: 0;
-				z-index: 100;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 18px;
-				margin-bottom: 25px;
-				padding: 12px 82px 12px 0;
-				border-bottom: 1px solid #dddddd;
-				background: #ffffff;
-				font-size: 15px;
-			}
-			.top-nav .nav-brand {
-				font-size: 18px;
-				font-weight: bold;
-				color: #333;
-			}
-			.top-nav .nav-links {
-				display: flex;
-				gap: 20px;
-				flex-wrap: wrap;
-			}
-			.top-nav .nav-links a {
-				color: #527bbd;
-				font-weight: bold;
-			}
-			.top-nav .nav-links a:hover {
-				color: #022b6d;
-			}
-			html {
-				background:
-					radial-gradient(circle at top left, rgba(82, 123, 189, 0.20), transparent 32rem),
-					linear-gradient(135deg, #eef4ff 0%, #f7f3ea 45%, #f8fbff 100%);
-			}
+		[data-theme="light"] {
+			--bg-start: #f4f6f4;
+			--bg-mid: #f7f8f7;
+			--bg-end: #f9faf9;
+			--bg-glow-1: rgba(45, 78, 62, 0.06);
+			--bg-glow-2: rgba(70, 102, 86, 0.05);
+			--surface: #ffffff;
+			--surface-card: #ffffff;
+			--surface-card-hover: #fbfcfb;
+			--surface-soft: #f7f9f8;
+			--surface-nav: rgba(255, 255, 255, 0.88);
+			--surface-hero: linear-gradient(145deg, #ffffff 0%, #f5f7f6 100%);
+			--surface-featured: linear-gradient(135deg, #f6f9f7 0%, #eff4f1 100%);
+			--surface-pill: #f6f8f7;
+			--surface-plate: #ffffff;
+			--surface-video: #f4f6f5;
+			--primary: #2f5241;
+			--primary-dark: #1f3b2e;
+			--primary-mid: #3a6350;
+			--primary-soft: rgba(30, 42, 36, 0.05);
+			--primary-soft-hover: rgba(47, 82, 65, 0.10);
+			--btn-grad: #274436;
+			--btn-grad-hover: #1e352a;
+			--btn-border: rgba(47, 82, 65, 0.24);
+			--heading: #1a1f1c;
+			--text: #2c332f;
+			--text-muted: #646e68;
+			--nav-link: #4b5550;
+			--nav-link-hover: #1a1f1c;
+			--border: rgba(26, 31, 28, 0.09);
+			--border-strong: rgba(26, 31, 28, 0.18);
+			--divider-dash: rgba(26, 31, 28, 0.08);
+			--shadow-body: 0 20px 56px rgba(20, 26, 23, 0.07);
+			--shadow-card: 0 6px 20px rgba(20, 26, 23, 0.04);
+			--shadow-card-hover: 0 12px 28px rgba(20, 26, 23, 0.08);
+			--accent-warm: #a85532;
+			--accent-warm-bg: #fbf3ef;
+			--accent-warm-border: rgba(168, 85, 50, 0.22);
+			--scrollbar-thumb: rgba(26, 31, 28, 0.16);
+			--scrollbar-thumb-hover: rgba(26, 31, 28, 0.28);
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		html {
+			scroll-behavior: smooth;
+			background:
+				radial-gradient(circle at top left, var(--bg-glow-1), transparent 34rem),
+				radial-gradient(circle at bottom right, var(--bg-glow-2), transparent 30rem),
+				linear-gradient(145deg, var(--bg-start) 0%, var(--bg-mid) 48%, var(--bg-end) 100%);
+			min-height: 100%;
+		}
+
+		body {
+			color: var(--text);
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 28px;
+			box-shadow: var(--shadow-body);
+			max-width: 980px;
+			padding: 22px 48px 36px;
+			margin: 28px auto;
+			line-height: 1.6;
+			transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+		}
+
+		#layout-content {
+			background: transparent;
+			padding: 0;
+		}
+
+		a, a > tt {
+			color: var(--primary);
+			text-decoration: none;
+			transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+		}
+
+		a:hover {
+			color: var(--primary-dark);
+			border-bottom: 1px dotted var(--primary-mid);
+		}
+
+		/* Sticky Navigation */
+		.top-nav {
+			position: sticky;
+			top: 12px;
+			z-index: 100;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			margin-bottom: 28px;
+			padding: 11px 18px;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--surface-nav);
+			backdrop-filter: blur(14px);
+			-webkit-backdrop-filter: blur(14px);
+			box-shadow: var(--shadow-card);
+			font-size: 15px;
+		}
+
+		.top-nav .nav-brand {
+			font-size: 17px;
+			font-weight: bold;
+			color: var(--heading);
+			letter-spacing: 0.01em;
+			padding-left: 4px;
+		}
+
+		.top-nav .nav-brand:hover {
+			border-bottom: none;
+			color: var(--primary);
+		}
+
+		.top-nav .nav-links {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+
+		.top-nav .nav-links a {
+			color: var(--nav-link);
+			font-weight: bold;
+			padding: 6px 12px;
+			border-radius: 999px;
+		}
+
+		.top-nav .nav-links a:hover {
+			border-bottom: none;
+			color: var(--nav-link-hover);
+			background: var(--primary-soft);
+		}
+
+		.top-nav .nav-links .blog-link {
+			padding: 6px 15px;
+			background: var(--btn-grad);
+			border: 1px solid var(--btn-border);
+			color: #edf2ee;
+			box-shadow: none;
+		}
+
+		.top-nav .nav-links .blog-link:hover {
+			color: #ffffff;
+			background: var(--btn-grad-hover);
+			border-color: var(--border-strong);
+			transform: translateY(-1px);
+		}
+
+		.theme-toggle {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 34px;
+			height: 34px;
+			padding: 0;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--surface-pill);
+			color: var(--nav-link);
+			cursor: pointer;
+			transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+		}
+
+		.theme-toggle:hover {
+			background: var(--primary-soft);
+			border-color: var(--border-strong);
+			color: var(--nav-link-hover);
+			transform: translateY(-1px);
+		}
+
+		.theme-toggle svg {
+			width: 17px;
+			height: 17px;
+			display: block;
+		}
+
+		[data-theme="dark"] .theme-toggle .icon-moon,
+		[data-theme="light"] .theme-toggle .icon-sun {
+			display: none;
+		}
+
+		/* Profile Hero */
+		.profile-hero {
+			position: relative;
+			overflow: hidden;
+			margin: 4px 0 32px;
+			padding: 34px 38px;
+			border: 1px solid var(--border);
+			border-radius: 24px;
+			background: var(--surface-hero);
+			box-shadow: var(--shadow-card);
+		}
+
+		.profile-hero #toptitle {
+			margin-bottom: 10px;
+			padding-bottom: 0;
+		}
+
+		.profile-hero h1 {
+			margin: 0;
+			padding: 0;
+			font-size: 235%;
+			letter-spacing: -0.025em;
+			color: var(--heading);
+			border-bottom: none;
+		}
+
+		.profile-hero .hero-role {
+			margin: 8px 0 0;
+			color: var(--text);
+			font-size: 16px;
+			font-weight: bold;
+			line-height: 1.45;
+		}
+
+		.profile-hero .hero-focus {
+			margin: 4px 0 0;
+			color: var(--text-muted);
+			font-size: 15px;
+			line-height: 1.45;
+		}
+
+		.profile-links {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin: 22px 0 0;
+		}
+
+		.profile-links a {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 7px 14px;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--surface-pill);
+			color: var(--heading);
+			font-size: 13.5px;
+			font-weight: bold;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+		}
+
+		.profile-links a:hover {
+			border-bottom: 1px solid var(--border-strong);
+			border-color: var(--border-strong);
+			background: var(--primary-soft);
+			color: var(--primary-dark);
+			transform: translateY(-2px);
+		}
+
+		.profile-links img {
+			height: 20px;
+			width: 20px;
+			object-fit: contain;
+			border-radius: 5px;
+			background: #ffffff;
+			padding: 1px;
+			display: block;
+		}
+
+		/* Section Headings */
+		h2 {
+			color: var(--heading);
+			font-size: 135%;
+			margin-top: 34px;
+			margin-bottom: 16px;
+			padding-top: 6px;
+			padding-bottom: 8px;
+			border-bottom: 1px solid var(--border-strong);
+			display: flex;
+			align-items: baseline;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		h2[id] {
+			scroll-margin-top: 86px;
+		}
+
+		.section-sub-link {
+			font-size: 14px;
+			font-weight: normal;
+			color: var(--primary);
+		}
+
+		/* Biography */
+		.bio-block {
+			font-size: 15px;
+			line-height: 1.72;
+			color: var(--text);
+		}
+
+		.bio-block p {
+			margin: 0 0 12px;
+			line-height: 1.72;
+		}
+
+		.bio-note {
+			display: inline-block;
+			margin-top: 2px;
+			padding: 8px 14px;
+			border-left: 3px solid var(--accent-warm);
+			border-radius: 0 10px 10px 0;
+			background: var(--accent-warm-bg);
+			color: var(--accent-warm);
+			font-style: italic;
+			font-size: 14.5px;
+		}
+
+		/* Scrollable Panels (News & Honors) */
+		.scroll-panel {
+			max-height: 245px;
+			overflow-y: auto;
+			padding: 14px 18px;
+			border: 1px solid var(--border);
+			border-radius: 18px;
+			background: var(--surface-soft);
+			box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
+		}
+
+		.scroll-panel::-webkit-scrollbar {
+			width: 7px;
+		}
+
+		.scroll-panel::-webkit-scrollbar-track {
+			background: transparent;
+		}
+
+		.scroll-panel::-webkit-scrollbar-thumb {
+			background: var(--scrollbar-thumb);
+			border-radius: 999px;
+		}
+
+		.scroll-panel::-webkit-scrollbar-thumb:hover {
+			background: var(--scrollbar-thumb-hover);
+		}
+
+		.timeline-list {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+
+		.timeline-list li {
+			display: flex;
+			align-items: baseline;
+			gap: 12px;
+			margin: 0;
+			padding: 7px 0;
+			border-bottom: 1px dashed var(--divider-dash);
+			font-size: 14.5px;
+			line-height: 1.55;
+		}
+
+		.timeline-list li:last-child {
+			border-bottom: none;
+		}
+
+		.date-tag {
+			flex-shrink: 0;
+			min-width: 74px;
+			text-align: center;
+			padding: 2px 8px;
+			border-radius: 999px;
+			background: var(--primary-soft);
+			color: var(--text-muted);
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			font-size: 12px;
+			font-weight: 600;
+			letter-spacing: 0.02em;
+		}
+
+		.date-tag.year-only {
+			min-width: 56px;
+		}
+
+		.badge-warm {
+			display: inline-block;
+			padding: 1px 8px;
+			border-radius: 999px;
+			border: 1px solid var(--accent-warm-border);
+			background: var(--accent-warm-bg);
+			color: var(--accent-warm);
+			font-size: 12px;
+			font-weight: bold;
+			vertical-align: baseline;
+		}
+
+		/* Divider */
+		.selected-papers-divider {
+			position: relative;
+			margin: 20px 0 22px;
+			text-align: center;
+		}
+
+		.selected-papers-divider:before {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 0;
+			right: 0;
+			height: 1px;
+			background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+		}
+
+		.selected-papers-divider span {
+			position: relative;
+			display: inline-flex;
+			align-items: center;
+			padding: 6px 16px;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--surface-card);
+			color: var(--text-muted);
+			font-size: 12.5px;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			box-shadow: var(--shadow-card);
+		}
+
+		/* Publication Cards */
+		.card-list {
+			display: flex;
+			flex-direction: column;
+			gap: 16px;
+		}
+
+		.pub-card {
+			display: flex;
+			align-items: center;
+			gap: 22px;
+			padding: 16px 20px;
+			border: 1px solid var(--border);
+			border-radius: 18px;
+			background: var(--surface-card);
+			box-shadow: var(--shadow-card);
+			transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+		}
+
+		.pub-card:hover {
+			transform: translateY(-2px);
+			border-color: var(--border-strong);
+			background: var(--surface-card-hover);
+			box-shadow: var(--shadow-card-hover);
+		}
+
+		.pub-card.featured {
+			border-left: 4px solid var(--primary-mid);
+			background: var(--surface-featured);
+			border-color: var(--border-strong);
+		}
+
+		.pub-media {
+			flex: 0 0 206px;
+			width: 206px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 14px;
+			overflow: hidden;
+			background: var(--surface-video);
+			border: 1px solid var(--border);
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+		}
+
+		.pub-media img,
+		.pub-media video {
+			display: block;
+			width: 100%;
+			height: auto;
+			max-height: 145px;
+			object-fit: cover;
+		}
+
+		.pub-media.contain-media {
+			padding: 6px;
+			background: var(--surface-plate);
+		}
+
+		.pub-media.contain-media img {
+			object-fit: contain;
+			max-height: 132px;
+		}
+
+		.pub-body {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.pub-title {
+			font-size: 16px;
+			font-weight: bold;
+			color: var(--heading);
+			line-height: 1.4;
+			margin-bottom: 6px;
+		}
+
+		.pub-authors {
+			font-size: 13.5px;
+			color: var(--text-muted);
+			line-height: 1.5;
+			margin-bottom: 7px;
+		}
+
+		.pub-authors .me {
+			color: var(--heading);
+			font-weight: bold;
+			text-decoration: underline;
+			text-underline-offset: 2px;
+		}
+
+		.pub-venue {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 8px;
+			font-size: 13.5px;
+			font-weight: bold;
+			color: var(--text);
+			margin-bottom: 10px;
+		}
+
+		.pub-links {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 8px;
+			font-size: 12.5px;
+		}
+
+		.pub-links .pill-link {
+			display: inline-flex;
+			align-items: center;
+			padding: 3px 11px;
+			border: 1px solid var(--border-strong);
+			border-radius: 999px;
+			background: var(--surface-pill);
+			color: var(--text);
+			font-weight: bold;
+		}
+
+		.pub-links .pill-link:hover {
+			border-bottom: 1px solid var(--btn-border);
+			border-color: var(--btn-border);
+			background: var(--btn-grad);
+			color: #eff4f0;
+		}
+
+		.pub-links .star-badge {
+			display: inline-flex;
+			align-items: center;
+		}
+
+		.pub-links .star-badge:hover {
+			border-bottom: none;
+		}
+
+		.pub-links .star-badge img {
+			height: 22px;
+			border-radius: 5px;
+			display: block;
+		}
+
+		/* Experience / Education / Awards Cards */
+		.entry-card {
+			display: flex;
+			align-items: center;
+			gap: 22px;
+			padding: 16px 22px;
+			border: 1px solid var(--border);
+			border-radius: 18px;
+			background: var(--surface-card);
+			box-shadow: var(--shadow-card);
+			transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+		}
+
+		.entry-card:hover {
+			transform: translateY(-2px);
+			border-color: var(--border-strong);
+			background: var(--surface-card-hover);
+			box-shadow: var(--shadow-card-hover);
+		}
+
+		.entry-logo {
+			flex: 0 0 170px;
+			width: 170px;
+			height: 76px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 10px 14px;
+			border-radius: 14px;
+			background: var(--surface-plate);
+			border: 1px solid var(--border);
+		}
+
+		.entry-logo img {
+			max-width: 100%;
+			max-height: 100%;
+			width: auto;
+			height: auto;
+			object-fit: contain;
+			display: block;
+		}
+
+		.entry-body {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.entry-header {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 12px;
+			flex-wrap: wrap;
+			margin-bottom: 4px;
+		}
+
+		.entry-org {
+			font-size: 15.5px;
+			font-weight: bold;
+			color: var(--heading);
+		}
+
+		.entry-time {
+			font-size: 13px;
+			color: var(--text-muted);
+			font-weight: normal;
+			white-space: nowrap;
+		}
+
+		.entry-detail {
+			font-size: 13.5px;
+			color: var(--text-muted);
+			line-height: 1.55;
+		}
+
+		.entry-detail p {
+			margin: 2px 0;
+			line-height: 1.55;
+		}
+
+		/* Clubs */
+		.clean-list {
+			margin: 0;
+			padding-left: 20px;
+			font-size: 14.5px;
+			line-height: 1.65;
+		}
+
+		.clean-list li {
+			margin: 8px 0;
+		}
+
+		.clean-list li::marker {
+			color: var(--primary-mid);
+		}
+
+		/* Footer */
+		#footer {
+			margin-top: 38px;
+			padding-top: 16px;
+			border-top: 1px solid var(--border);
+			text-align: center;
+			color: var(--text-muted);
+			font-size: 13px;
+		}
+
+		@media (max-width: 720px) {
 			body {
-				color: #1f2937;
-				background: rgba(255, 255, 255, 0.86);
-				border: 1px solid rgba(82, 123, 189, 0.12);
-				border-radius: 28px;
-				box-shadow: 0 24px 70px rgba(31, 41, 55, 0.13);
+				margin: 0;
+				padding: 16px 18px 28px;
+				border-radius: 0;
+				border: none;
 			}
-			#layout-content {
-				background: transparent;
-			}
+
 			.top-nav {
-				margin-bottom: 34px;
-				padding: 0 82px 16px 0;
-				border-bottom: 1px solid rgba(82, 123, 189, 0.16);
-				background: rgba(255, 255, 255, 0.72);
-				backdrop-filter: blur(14px);
-			}
-			.top-nav .nav-brand {
-				letter-spacing: 0.01em;
-			}
-			.top-nav .nav-links a {
-				padding: 6px 10px;
-				border-radius: 999px;
-			}
-			.top-nav .nav-links .blog-link {
-				padding: 7px 14px;
-				background: linear-gradient(135deg, #315f9f, #7c5fb2);
-				color: #ffffff;
-				box-shadow: 0 8px 18px rgba(82, 123, 189, 0.22);
-			}
-			.top-nav .nav-links a:hover {
-				border-bottom: none;
-				background: rgba(82, 123, 189, 0.10);
-			}
-			.top-nav .nav-links .blog-link:hover {
-				color: #ffffff;
-				background: linear-gradient(135deg, #2457a6, #6d4fb0);
-				box-shadow: 0 10px 22px rgba(82, 123, 189, 0.28);
-				transform: translateY(-1px);
-			}
-			.profile-hero {
-				position: relative;
-				overflow: hidden;
-				margin: 8px 0 30px;
-				padding: 34px 38px;
-				border: 1px solid rgba(82, 123, 189, 0.15);
-				border-radius: 24px;
-				background:
-					linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(245, 248, 255, 0.84)),
-					radial-gradient(circle at top right, rgba(82, 123, 189, 0.18), transparent 22rem);
-				box-shadow: 0 16px 40px rgba(82, 123, 189, 0.12);
-			}
-			.profile-hero:before {
-				content: "";
-				position: absolute;
-				inset: 0;
-				border-top: 4px solid rgba(82, 123, 189, 0.55);
-				pointer-events: none;
-			}
-			.profile-hero #toptitle {
-				margin-bottom: 12px;
-				padding-bottom: 0;
-			}
-			.profile-hero h1 {
-				margin-top: 0;
-				font-size: 240%;
-				letter-spacing: -0.03em;
-				color: #17324d;
-			}
-			.profile-hero h3 {
-				margin: 8px 0 0 !important;
-				padding: 0;
-				color: #536273;
-				font-size: 112%;
-				font-weight: normal;
-				line-height: 1.35;
-			}
-			.profile-links {
-				display: flex;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: 12px;
-				margin: 24px 0 0;
-			}
-			.profile-links a {
-				display: inline-flex;
-				align-items: center;
-				min-height: 34px;
-			}
-			.profile-links img {
-				height: 28px;
-				margin-bottom: 0 !important;
-				opacity: 0.88;
-				transition: transform 0.2s ease, opacity 0.2s ease;
-			}
-			.profile-links a:hover {
-				border-bottom: none;
-			}
-			.profile-links a:hover img {
-				opacity: 1;
-				transform: translateY(-2px);
-			}
-			.profile-links .cv-link {
-				padding: 7px 15px;
-				border: 1px solid rgba(82, 123, 189, 0.28);
-				border-radius: 999px;
-				background: rgba(82, 123, 189, 0.08);
-				color: #2d5f9e;
-				font-weight: bold;
-			}
-			.profile-links .cv-link:hover {
-				background: rgba(82, 123, 189, 0.14);
-				border-bottom: 1px solid rgba(82, 123, 189, 0.28);
-			}
-			h2 {
-				color: #17324d;
-				border-bottom: 1px solid rgba(82, 123, 189, 0.22);
-			}
-			h2[id] {
-				scroll-margin-top: 86px;
-			}
-			.selected-papers-divider {
-				position: relative;
-				margin: 24px 0 28px;
-				text-align: center;
-			}
-			.selected-papers-divider:before {
-				content: "";
-				position: absolute;
-				top: 50%;
-				left: 0;
-				right: 0;
-				height: 1px;
-				background: linear-gradient(90deg, transparent, rgba(82, 123, 189, 0.34), transparent);
-			}
-			.selected-papers-divider span {
-				position: relative;
-				display: inline-flex;
-				align-items: center;
-				padding: 7px 16px;
-				border: 1px solid rgba(82, 123, 189, 0.16);
-				border-radius: 999px;
-				background: rgba(255, 255, 255, 0.84);
-				color: #52637a;
-				font-size: 13px;
-				letter-spacing: 0.08em;
-				text-transform: uppercase;
-				box-shadow: 0 8px 20px rgba(31, 41, 55, 0.06);
-			}
-			table[id="tbPublications"] {
-				overflow: hidden;
-				margin-top: 16px;
-				border: 1px solid rgba(82, 123, 189, 0.12);
+				flex-direction: column;
+				align-items: flex-start;
+				top: 8px;
+				padding: 12px 14px;
 				border-radius: 18px;
-				background: rgba(255, 255, 255, 0.72) !important;
-				box-shadow: 0 10px 28px rgba(31, 41, 55, 0.07);
-				transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 			}
-			table[id="tbPublications"]:hover {
-				transform: translateY(-2px);
-				border-color: rgba(82, 123, 189, 0.22);
-				box-shadow: 0 16px 36px rgba(31, 41, 55, 0.11);
+
+			.top-nav .nav-links {
+				gap: 8px;
 			}
-			table[id="tbPublications"][style*="#ffffdf"] {
-				background:
-					linear-gradient(135deg, rgba(255, 251, 235, 0.92), rgba(239, 246, 255, 0.84)) !important;
-				border-color: rgba(245, 158, 11, 0.22);
+
+			.profile-hero {
+				padding: 24px 20px;
 			}
-			table[id="tbPublications"] img,
-			table[id="tbPublications"] video {
-				border-radius: 14px;
-				box-shadow: 0 10px 24px rgba(31, 41, 55, 0.13) !important;
+
+			.profile-hero h1 {
+				font-size: 195%;
 			}
-			table[id="tbPublications"] b[style*="#456fc3"] {
-				color: #2457a6 !important;
-				font-size: 16px !important;
-				line-height: 1.35;
+
+			.pub-card,
+			.entry-card {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 14px;
+				padding: 16px;
 			}
-			#footer {
-				border-top: 1px solid rgba(82, 123, 189, 0.14);
+
+			.pub-media {
+				flex: none;
+				width: 100%;
 			}
-			@media (max-width: 700px) {
-				.top-nav {
-					flex-direction: column;
-					align-items: flex-start;
-					padding-right: 0;
-				}
-				.top-nav .nav-links {
-					gap: 14px;
-				}
-				body {
-					margin-top: 0;
-					margin-bottom: 0;
-					padding-left: 22px;
-					padding-right: 22px;
-					border-radius: 0;
-				}
-				.profile-hero {
-					padding: 28px 24px;
-				}
-				.profile-hero h1 {
-					font-size: 205%;
-				}
-				table[id="tbPublications"],
-				table[id="tbPublications"] tbody,
-				table[id="tbPublications"] tr,
-				table[id="tbPublications"] td {
-					display: block;
-					width: auto !important;
-				}
-				table[id="tbPublications"] img,
-				table[id="tbPublications"] video {
-					max-width: 100%;
-					height: auto;
-				}
+
+			.pub-media img,
+			.pub-media video {
+				max-height: 220px;
 			}
-		</style>
-		<script type="text/javascript" src="./files/jquery-1.12.4.min.js"></script>
-		<meta name="google-site-verification" content="RmRCKoAXAT6rtzTsOTkyvuJiKVINXoP9VDPktJ0Hl3Q" />
-		
+
+			.entry-logo {
+				flex: none;
+				width: 100%;
+				height: 68px;
+			}
+
+			.timeline-list li {
+				flex-direction: column;
+				gap: 4px;
+			}
+		}
+	</style>
+	<script type="text/javascript" src="./files/jquery-1.12.4.min.js"></script>
 </head>
-<body data-new-gr-c-s-check-loaded="14.1163.0" data-gr-ext-installed="">
-<div id="layout-content" style="margin-top:25px">
- <nav class="top-nav">
-	<a class="nav-brand" href="./">Yian Zhao</a>
-	<div class="nav-links">
-		<a class="blog-link" href="./blog/">Blog</a>
-		<a href="#publications">Publications</a>
-		<a href="#experience">Experience</a>
-		<a href="#education">Education</a>
-		<a href="#awards">Awards</a>
+<body>
+<div id="layout-content">
+	<nav class="top-nav">
+		<a class="nav-brand" href="./">Yian Zhao</a>
+		<div class="nav-links">
+			<a class="blog-link" href="./blog/">Blog</a>
+			<a href="#publications">Publications</a>
+			<a href="#experience">Experience</a>
+			<a href="#education">Education</a>
+			<a href="#awards">Awards</a>
+			<button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Switch light / dark theme">
+				<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+				<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+			</button>
+		</div>
+	</nav>
+
+	<div class="profile-hero">
+		<div id="toptitle">
+			<h1>Yian Zhao (赵祎安)</h1>
+		</div>
+		<p class="hero-role">PhD Student @ Peking University &middot; Research Intern @ ByteDance Seed</p>
+		<p class="hero-focus">Video Generation &middot; Multimodal Understanding</p>
+		<div class="profile-links">
+			<a href="mailto:zhaoyian.zh@gmail.com" target="_blank">
+				<img src="./files/icon/email.png" alt="Email">
+				<span>Email</span>
+			</a>
+			<a href="https://scholar.google.com/citations?user=1ncPLCYAAAAJ&hl=en" target="_blank">
+				<img src="./files/icon/google_scholar.png" alt="Google Scholar">
+				<span>Google Scholar</span>
+			</a>
+			<a href="https://github.com/Zhao-Yian" target="_blank">
+				<img src="./files/icon/github_s.jpg" alt="GitHub">
+				<span>GitHub</span>
+			</a>
+		</div>
 	</div>
- </nav>
- <a href="https://github.com/Zhao-Yian" class="github-corner"><svg width="80" height="80" viewBox="0 0 250 250" style="fill: #527bbd; color:#fff; position: absolute; top: 0; border: 0; right: 0;"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
 
-<div class="profile-hero">
-	<div id="toptitle">
-		<h1>Yian Zhao (赵祎安)</h1>
+	<h2>Biography</h2>
+	<div class="bio-block">
+		<p>
+			Hi! I am <strong>Yian Zhao (Chinese name: 赵祎安)</strong>, currently a PhD student at
+			<a href="https://www.pku.edu.cn/" target="_blank">Peking University</a> (expected graduation in June 2028),
+			supervised by <a href="https://scholar.google.com/citations?user=ZAZFfwwAAAAJ&hl=en" target="_blank">Prof. Jie Chen</a>
+			and <a href="https://scholar.google.com/citations?user=7brFI_4AAAAJ&hl=en" target="_blank">Prof. Jian Zhang</a>.
+		</p>
+		<p>
+			Currently, I work at <strong>ByteDance Seed</strong> (Seedance Team), led by Feng Wang and Yan Zeng,
+			focusing on <strong>VAE</strong> training and <strong>pre-training recipes</strong>.
+		</p>
+		<p>
+			My research interests mainly focus on <b>Video Generation</b> and <b>Multimodal Understanding</b>,
+			particularly <b>unified pre-training for multimodal understanding and generation</b> as well as
+			exploring <b>visual representations</b> suitable for both understanding and generation.
+			In addition, I am also interested in and have conducted research on embodied AI, diffusion language
+			models, fundamental visual perception, model acceleration and lightweight models, and 3D stylization.
+		</p>
+		<div class="bio-note">
+			If you are interested in discussing or collaborating with me, please feel free to contact me via email.
+		</div>
 	</div>
-<!--				<img src="./files/institute/pku.png" alt="" style="width: 10%;">-->
-	<h3>PhD Student @ PKU </h3>
-	<h3>Video Generation, Unified Model, World Action Model </h3>
-	<p class="profile-links">
-		<a href="mailto:zhaoyian.zh@gmail.com" target="_blank"><img src="./files/icon/email.png" height="32px" style="margin-bottom:-4px"></a>
-		<a href="https://scholar.google.com/citations?user=1ncPLCYAAAAJ&hl=en" target="_blank"><img src="./files/icon/google_scholar.png" height="30px" style="margin-bottom:-3px"></a>
-		<a href="https://github.com/Zhao-Yian" target="_blank"><img src="./files/icon/github_s.jpg" height="30px" style="margin-bottom:-3px"></a>
-<!--					<br><br>-->
-<!--					<a href="https://hits.seeyoufarm.com"><img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fzhao-yian.github.io&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=hits&edge_flat=false"/></a>-->
-<!--					<img alt="GitHub User's stars" src="https://img.shields.io/github/stars/Zhao-Yian">-->
-<!--					<img alt="GitHub followers" src="https://img.shields.io/github/followers/Zhao-Yian">-->
-	</p>
-</div>
 
+	<h2>News</h2>
+	<div class="scroll-panel">
+		<ul class="timeline-list">
+			<li><span class="date-tag">2026.12</span><span>Honored to receive the <strong>2026 ByteDance Scholarship</strong>!</span></li>
+			<li><span class="date-tag">2026.10</span><span>Selected in the <strong>2026 Stanford/Elsevier World's Top 2% Scientists</strong> list.</span></li>
+			<li><span class="date-tag">2026.09</span><span>One paper accepted at <strong>NeurIPS 2026</strong> as <span class="badge-warm">Spotlight</span>!</span></li>
+			<li><span class="date-tag">2026.06</span><span>One paper accepted at <strong>ECCV 2026</strong>.</span></li>
+			<li><span class="date-tag">2026.05</span><span>One paper accepted at <strong>ICML 2026</strong>.</span></li>
+			<li><span class="date-tag">2025.12</span><span>Awarded <strong>Top 10 Student of the Year (2025)</strong>, National Engineering Research Center of Visual Technology (NERCVT), Peking University.</span></li>
+			<li><span class="date-tag">2025.12</span><span>Two papers accepted at <strong>CVPR 2026</strong>.</span></li>
+			<li><span class="date-tag">2025.12</span><span>One paper accepted at <strong>ICLR 2026</strong>.</span></li>
+			<li><span class="date-tag">2025.12</span><span>One paper accepted at <strong>TPAMI</strong>.</span></li>
+			<li><span class="date-tag">2025.06</span><span>Two papers accepted at <strong>ICCV 2025</strong>.</span></li>
+			<li><span class="date-tag">2025.03</span><span>RT-DETR ranked <span class="badge-warm">#2</span> among the <strong>Most Influential CVPR 2024 Papers</strong>!</span></li>
+			<li><span class="date-tag">2025.02</span><span>One paper accepted at <strong>CVPR 2025</strong>.</span></li>
+			<li><span class="date-tag">2024.04</span><span>One paper was selected as <strong>CVPR 2024</strong> <span class="badge-warm">Highlight (Top 2.5%)</span>!</span></li>
+			<li><span class="date-tag">2024.02</span><span>Two papers accepted at <strong>CVPR 2024</strong>.</span></li>
+			<li><span class="date-tag">2023.07</span><span>One paper accepted at <strong>ICCV 2023</strong>.</span></li>
+			<li><span class="date-tag">2023.04</span><span>One paper was selected as <strong>CVPR 2023</strong> <span class="badge-warm">Highlight (Top 2.5%)</span>!</span></li>
+			<li><span class="date-tag">2023.02</span><span>One paper accepted at <strong>CVPR 2023</strong>.</span></li>
+		</ul>
+	</div>
 
-<h2 style="margin-top: -10px;">Biography</h2>
-<div style="font-size: 15px">
-Hi! I am <strong>Yian Zhao (Chinese name: 赵祎安)</strong>, currently a PhD student in <a href="https://www.pku.edu.cn/">Peking University</a> (expected graduation in June 2028),
-supervised by <a href="https://scholar.google.com/citations?user=ZAZFfwwAAAAJ&hl=en">Prof. Jie Chen</a> and <a href="https://scholar.google.com/citations?user=7brFI_4AAAAJ&hl=en">Prof. Jian Zhang. Before this, I received a
-B.S. degree in <a href="https://www.dlut.edu.cn/">Dalian University of Technology</a>.
-<br><br>
-<p>Currently, I am an intern at <strong>ByteDance Seed</strong> (Seedance Team), mainly focusing on the research and development of <strong>VAE</strong>.</p>
-<p>My research interests mainly focus on <b>Video Generation</b>, <b>World Action Model</b>, and <b>Visual Perception and Understanding</b>, with a focus on optimizing model computational efficiency and designing practical human-computer interaction methods.</p>
-<p><i style="color: red; display: inline;">If you are interested in discussing or collaborating with me, please feel free to contact me via email.</i></p>
-</div>
+	<h2 id="publications">
+		Publications
+		<a class="section-sub-link" href="https://scholar.google.com/citations?user=1ncPLCYAAAAJ&hl=en" target="_blank">[Google Scholar]</a>
+	</h2>
 
-<!-- <h2>Research Goal</h2>
-<div style="font-size: 15px">
-<p></p>
-The objective of my research is to explore efficient and universal world model for omnimodal understanding and generation, and to construct practical interaction paradigms for open-world scenarios, 
-thus promoting the implementation of Artificial General Intelligence in the physical world, such as environmental perception and interaction decision for embodied AI agents, and real-time perception and understanding for autonomous driving.
-</div> -->
+	<div class="selected-papers-divider">
+		<span><b>Selected Papers</b></span>
+	</div>
 
-<h2>News</h2>
-<ul>
-	<!-- <li><font color="#f33"><b>Sincerely looking for PhD Positions for Fall 2026 admission!</b></font></li> -->
-	<li>[2026.6]&ensp; One paper accepted at <strong>ECCV 2026</strong>.</li>
-	<li>[2025.12]&ensp; Two papers accepted at <strong>CVPR 2026</strong>.</li>
-	<li>[2025.12]&ensp; One paper accepted at <strong>ICLR 2026</strong>.</li>
-	<li>[2025.12]&ensp; One paper accepted at <strong>TPAMI</strong>.</li>
-	<li>[2025.06]&ensp; Two papers accepted at <strong>ICCV 2025</strong>.</li>
-	<li>[2025.03]&ensp; Congratulations to RT-DETR for becoming the <strong>most influential CVPR paper</strong> and ranking second of the year!</li>
-	<li>[2025.02]&ensp; One paper accepted at <strong>CVPR 2025</strong>.</li>
-	<li>[2024.04]&ensp; One paper was selected as <strong>CVPR 2024</strong> <font color="#f33"><b>Highlight (Top 2.5%)!</b></font></li>
-	<li>[2024.02]&ensp; Two papers accepted at <strong>CVPR 2024</strong>.</li>
-	<li>[2023.07]&ensp; One paper accepted at <strong>ICCV 2023</strong>.</li>
-	<li>[2023.04]&ensp; One paper was selected as <strong>CVPR 2023</strong> <font color="#f33"><b>Highlight (Top 2.5%)!</b></font></li>
-	<li>[2023.02]&ensp; One paper accepted at <strong>CVPR 2023</strong>.</li>
-</ul>
-</div>
-
-<h2 id="publications"> Publications | <a href="https://scholar.google.com/citations?user=1ncPLCYAAAAJ&hl=en">[Google Scholar]</a></h2>
-<div class="selected-papers-divider">
-	<span>
-		<b>Selected Papers</b>
-	</span>
-</div>
-
-<table id="tbPublications" width="100%" cellspacing='0' style="background-color: #ffffdf;">
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<video
-                src="./files/Paper/CVPR24_RT-DETR/Demo.mp4" width="180px"
-                playsinline="" autoplay="autoplay" loop="loop" preload="" muted="" alt="Popup Image" class="img-fluid">
+	<div class="card-list">
+		<article class="pub-card featured">
+			<div class="pub-media">
+				<video src="./files/Paper/CVPR24_RT-DETR/Demo.mp4" playsinline autoplay loop preload="metadata" muted></video>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">DETRs Beat YOLOs on Real-time Object Detection 🔥🔥🔥 (Most Influential CVPR Papers-Rank 2, Citations: 7000+)</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><u><b>Yian Zhao*</b></u>, Wenyu Lv*, Shangliang Xu, Jinman Wei, Guanzhong Wang, Qingqing Dang, Yi Liu, Jie Chen<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>CVPR 2024</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><a href="https://github.com/lyuwenyu/RT-DETR"><img alt="issues" src="https://img.shields.io/github/stars/lyuwenyu/RT-DETR"></a> / [<a href="https://arxiv.org/abs/2304.08069">Arxiv</a>] / [<a href="https://zhao-yian.github.io/RTDETR/" target=_blank>Project</a>] / [<a href="files/Paper/CVPR24_RT-DETR/Demo.mp4" target=_blank>Video</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<video
-                src="./files/Paper/SD2_0.mp4" width="180px"
-                playsinline="" autoplay="autoplay" loop="loop" preload="" muted="" alt="Popup Image" class="img-fluid">
+			<div class="pub-body">
+				<div class="pub-title">DETRs Beat YOLOs on Real-time Object Detection</div>
+				<div class="pub-authors"><span class="me">Yian Zhao*</span>, Wenyu Lv*, Shangliang Xu, Jinman Wei, Guanzhong Wang, Qingqing Dang, Yi Liu, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue">
+					<span>CVPR 2024</span>
+					<span class="badge-warm">Most Influential CVPR 2024 Papers #2 &middot; 10,000+ Citations</span>
+				</div>
+				<div class="pub-links">
+					<a class="star-badge" href="https://github.com/lyuwenyu/RT-DETR" target="_blank"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lyuwenyu/RT-DETR"></a>
+					<a class="pill-link" href="https://arxiv.org/abs/2304.08069" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://zhao-yian.github.io/RTDETR/" target="_blank">Project</a>
+					<a class="pill-link" href="files/Paper/CVPR24_RT-DETR/Demo.mp4" target="_blank">Video</a>
+				</div>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Seedance 2.0: Advancing Video Generation for World Complexity</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>Technical Report</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2604.14148">Arxiv</a>] / [<a href="https://seed.bytedance.com/en/seedance2_0" target=_blank>Page</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		</article>
 
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/Cola_DLM.png" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+		<article class="pub-card">
+			<div class="pub-media">
+				<video src="./files/Paper/SD2_0.mp4" playsinline autoplay loop preload="metadata" muted></video>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Continuous Latent Diffusion Language Model</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">Hongcan Guo, Qinyu Zhao, <u><b>Yian Zhao</b></u>, Shen Nie, Rui Zhu, Qiushan Guo, Feng Wang, Tao Yang, Hengshuang Zhao, Guoqiang Wei, Yan Zeng<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>Technical Report</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><a href="https://github.com/ByteDance-Seed/Cola-DLM"><img alt="issues" src="https://img.shields.io/github/stars/ByteDance-Seed/Cola-DLM"></a> / [<a href="https://arxiv.org/abs/2605.06548">Arxiv</a>] / [<a href="https://hongcanguo.github.io/Cola-DLM/" target=_blank>Project</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/RT-DETRv4.png" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+			<div class="pub-body">
+				<div class="pub-title">Seedance 2.0: Advancing Video Generation for World Complexity</div>
+				<div class="pub-authors">Seedance Team</div>
+				<div class="pub-venue"><span>Technical Report</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2604.14148" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://seed.bytedance.com/en/seedance2_0" target="_blank">Page</a>
+				</div>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">RT-DETRv4: Painlessly Furthering Real-Time Object Detection with Vision Foundation Models</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">Zijun Liao*, <u><b>Yian Zhao*</b></u>,  Xin Shan, Yu Yan, Chang Liu, Lei Lu, Xiangyang Ji, Jie Chen</div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>ECCV 2026</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2510.25257">Arxiv</a>] / [<a href="https://github.com/RT-DETRs/RT-DETRv4" target=_blank>Code</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		</article>
 
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/ICCV2025_Style/Tune-Your-Style.png" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/Cola_DLM.png" alt="Continuous Latent Diffusion Language Model">
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Tune-Your-Style: Intensity-tunable 3D Style Transfer with Gaussian Splatting</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><u><b>Yian Zhao</b></u>, Rushi Ye, Ruochong Zheng, Zesen Cheng, Chaoran Feng, Jiashu Yang, Pengchong Qiao, Chang Liu, Jie Chen<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>ICCV 2025</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">[<a href="">Arxiv</a>] / [<a href="https://zhao-yian.github.io/Tune-Your-Style/" target=_blank>Project</a>] / [<a href="files/Paper/ICCV2025_Style/Demo.mp4" target=_blank>Video</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<video
-                src="./files/Paper/CVPR25_iSegMan/Demo.mp4" width="180px"
-                playsinline="" autoplay="autoplay" loop="loop" preload="" muted="" alt="Popup Image" class="img-fluid">
+			<div class="pub-body">
+				<div class="pub-title">Continuous Latent Diffusion Language Model</div>
+				<div class="pub-authors">Hongcan Guo, Qinyu Zhao, <span class="me">Yian Zhao</span>, Shen Nie, Rui Zhu, Qiushan Guo, Feng Wang, Tao Yang, Hengshuang Zhao, Guoqiang Wei, Yan Zeng<sup>&dagger;</sup></div>
+				<div class="pub-venue">
+					<span>NeurIPS 2026</span>
+					<span class="badge-warm">Spotlight</span>
+				</div>
+				<div class="pub-links">
+					<a class="star-badge" href="https://github.com/ByteDance-Seed/Cola-DLM" target="_blank"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ByteDance-Seed/Cola-DLM"></a>
+					<a class="pill-link" href="https://arxiv.org/abs/2605.06548" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://hongcanguo.github.io/Cola-DLM/" target="_blank">Project</a>
+				</div>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">iSegMan: Interactive Segment-and-Manipulate 3D Gaussians</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><u><b>Yian Zhao</b></u>, Wanshi Xu, Ruochong Zheng, Pengchong Qiao, Chang Liu, Jie Chen<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>CVPR 2025</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">[<a href="">Arxiv</a>] / [<a href="https://zhao-yian.github.io/iSegMan/" target=_blank>Project</a>] / [<a href="files/Paper/CVPR25_iSegMan/Demo.mp4" target=_blank>Video</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		</article>
 
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<video
-                src="./files/Paper/CVPR24_GraCo/Demo.mp4" width="180px"
-                playsinline="" autoplay="autoplay" loop="loop" preload="" muted="" alt="Popup Image" class="img-fluid">
+		<article class="pub-card">
+			<div class="pub-media">
+				<video src="./files/Paper/Frechet_Forcing.mp4" playsinline autoplay loop preload="metadata" muted></video>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">GraCo: Granularity-Controllable Interactive Segmentation</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><u><b>Yian Zhao</b></u>, Kehan Li, Zesen Cheng, Pengchong Qiao, Xiawu Zheng, Rongrong Ji, Chang Liu, Li Yuan, Jie Chen<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>CVPR 2024 <font color="#f33">Highlight (Top 2.5%)</font></b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2405.00587">Arxiv</a>] / [<a href="https://zhao-yian.github.io/GraCo/">Project</a>] / [<a href="files/Paper/CVPR24_GraCo/Demo.mp4">Video</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<video
-                src="./files/Paper/CVPR24_RT-DETR/Demo.mp4" width="180px"
-                playsinline="" autoplay="autoplay" loop="loop" preload="" muted="" alt="Popup Image" class="img-fluid">
+			<div class="pub-body">
+				<div class="pub-title">Fréchet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models</div>
+				<div class="pub-authors">Xuehan Hou*, <span class="me">Yian Zhao*</span> (Project Lead), Yu Yan, Hongcan Guo, Xiaoyan Zhao<sup>&dagger;</sup>, Chang Liu, Jian Zhang, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue"><span>Technical Report</span></div>
+				<div class="pub-links">
+					<a class="star-badge" href="https://github.com/Zhao-Yian/Frechet_Forcing" target="_blank"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Zhao-Yian/Frechet_Forcing"></a>
+					<a class="pill-link" href="https://arxiv.org/abs/2610.25666" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://zhao-yian.github.io/Frechet_Forcing/" target="_blank">Project</a>
+					<a class="pill-link" href="./blog/frechet-forcing/" target="_blank">Blog</a>
+					<a class="pill-link" href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank">Models</a>
+				</div>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">RT-DETRv2: Improved Baseline with Bag-of-Freebies for Real-Time Detection Transformer</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">Wenyu Lv, <u><b>Yian Zhao</b></u>, Qinyao Chang, Kui Huang, Guanzhong Wang, Yi Liu</div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>Technical Report</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2407.17140">Arxiv</a>] / [<a href="https://zhao-yian.github.io/RTDETR/" target=_blank>Project</a>] / [<a href="files/Paper/CVPR24_RT-DETR/Demo.mp4" target=_blank>Video</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		</article>
 
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/PV-VAE/PVVAE.png" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/Cola2.svg" alt="Cola2">
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Video Generation with Predictive Latents</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><u><b>Yian Zhao</b></u>, Feng Wang, Qiushan Guo, Chang Liu, Jian Zhang, Jie Chen</div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>Technical Report</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2605.02134v1">Arxiv</a>] / [<a href="https://zhao-yian.github.io/PVVAE/">Project</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/MIS.jpg" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+			<div class="pub-body">
+				<div class="pub-title">Cola2: Co-Adaptive Hierarchical Language Modeling with Continuous Semantic Compression and Balanced Discrete Generation</div>
+				<div class="pub-authors">Hongcan Guo, <span class="me">Yian Zhao</span>, Feng Wang, Shen Nie, Guoqiang Wei, Yan Zeng, Hengshuang Zhao<sup>&dagger;</sup></div>
+				<div class="pub-venue"><span>Technical Report</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2610.31305" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://hongcanguo.github.io/Cola2/" target="_blank">Project</a>
+				</div>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Multi-granularity Interaction Simulation for Unsupervised Interactive Segmentation</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">Kehan Li, <u><b>Yian Zhao</b></u>, Zhennan Wang, Zesen Cheng, Peng Jin, Xiangyang Ji, Li Yuan, Chang Liu, Jie Chen<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>ICCV 2023</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2303.13399">Arxiv</a>] / [<a href="https://github.com/lkhl/MIS" target=_blank>Project</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		</article>
 
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/ACSeg.jpg" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+		<article class="pub-card">
+			<div class="pub-media">
+				<video src="./files/Paper/MiniWorld.mp4" playsinline autoplay loop preload="metadata" muted></video>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">ACSeg: Adaptive Conceptualization for Unsupervised Semantic Segmentation</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">Kehan Li, Zhennan Wang, Zesen Cheng, Runyi Yu, <u><b>Yian Zhao</b></u>, Guoli Song, Chang Liu, Li Yuan, Jie Chen<sup>†</sup></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>CVPR 2023 <font color="#f33">Highlight (Top 2.5%)</font></b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://arxiv.org/abs/2210.05944">Arxiv</a>] </div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/JSAC.jpg" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+			<div class="pub-body">
+				<div class="pub-title">MiniWorld: Democratizing the Training of Video World Models from Scratch</div>
+				<div class="pub-authors"><span class="me">Yian Zhao</span>, Ruochong Zheng, Hongcan Guo, Yu Yan, Jian Zhang, Jie Chen</div>
+				<div class="pub-venue"><span>Technical Report</span></div>
+				<div class="pub-links">
+					<a class="star-badge" href="https://github.com/Zhao-Yian/MiniWorld" target="_blank"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Zhao-Yian/MiniWorld"></a>
+					<a class="pill-link" href="https://arxiv.org/abs/2608.01127" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://zhao-yian.github.io/MiniWorld/" target="_blank">Project</a>
+					<a class="pill-link" href="https://huggingface.co/zhaoyian01/MiniWorld" target="_blank">Models</a>
+				</div>
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Blockchain-Enhanced Federated Learning Market With Social Internet of Things</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px">Pengfei Wang<sup>†</sup>, <u><b>Yian Zhao</b></u>, Mohammad S. Obaidat, Zongzheng Wei, Heng Qi, Chi Lin, Yunming Xiao, Qiang Zhang</div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>IEEE Journal on Selected Areas in Communications (JSAC, JCR Q1, IF=13.8)</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://ieeexplore.ieee.org/document/9918042/">Paper</a>]</a></div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		</article>
 
-<table id="tbPublications" width="100%" cellspacing='0'>
-	<tbody>
-	<tr style="width: 100%;">
-	<td width="20%" style="padding: 10px">
-			<div class="container">
-				<img src="./files/Paper/IoT.jpg" width="180px" style="box-shadow: 4px 4px 8px #888; margin-left: 0px; margin-top: 0px;">
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/RT-DETRv4.png" alt="RT-DETRv4">
 			</div>
-		</td>
-	<td style="padding: 10px">
-			<b style="font-size: 15px; color: #456fc3;">Federated Unlearning With Momentum Degradation</b>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><u><b>Yian Zhao</b></u>, Pengfei Wang<sup>†</sup>, Heng Qi, Jianguo Huang, Zongzheng Wei, Qiang Zhang</div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"><p> <font color="#000000"><b>IEEE Internet of Things Journal (JCR Q1, IF=8.2)</b></font></p></div>
-			<div style="height: 5px;"></div>
-			<div style="font-size: 12px"> [<a href="https://ieeexplore.ieee.org/document/10269017/">Paper</a>]</a></div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+			<div class="pub-body">
+				<div class="pub-title">RT-DETRv4: Painlessly Furthering Real-Time Object Detection with Vision Foundation Models</div>
+				<div class="pub-authors">Zijun Liao*, <span class="me">Yian Zhao*</span>, Xin Shan, Yu Yan, Chang Liu, Lei Lu, Xiangyang Ji, Jie Chen</div>
+				<div class="pub-venue"><span>ECCV 2026</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2510.25257" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://github.com/RT-DETRs/RT-DETRv4" target="_blank">Code</a>
+				</div>
+			</div>
+		</article>
 
-<h2 id="experience">Internship &amp; Research Experience</h2>
-<div style="height: 10px"></div>
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/ICCV2025_Style/Tune-Your-Style.png" alt="Tune-Your-Style">
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">Tune-Your-Style: Intensity-tunable 3D Style Transfer with Gaussian Splatting</div>
+				<div class="pub-authors"><span class="me">Yian Zhao</span>, Rushi Ye, Ruochong Zheng, Zesen Cheng, Chaoran Feng, Jiashu Yang, Pengchong Qiao, Chang Liu, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue"><span>ICCV 2025</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://zhao-yian.github.io/Tune-Your-Style/" target="_blank">Project</a>
+					<a class="pill-link" href="files/Paper/ICCV2025_Style/Demo.mp4" target="_blank">Video</a>
+				</div>
+			</div>
+		</article>
 
-<table id="tbPublications" width="100%">
-	<tbody>
-	<tr>
-		<td width="250">
-		<img src="./files/institute/seed.png" width="200px" style="margin-left: 15px; padding-top: 0px;">
-		</td>
-		<td>
-		<p style="font-size: 15px"><b> ByteDance Seed (Seedance Team) </b></p>
-		<p style="font-size: 12px">Jul. 2025 - Present, Research Intern</p>
-		<p style="font-size: 12px">Supervised by Feng Wang and Yan Zeng</p>
-		</td>
-	</tr>
-</tbody>
-</table>
+		<article class="pub-card">
+			<div class="pub-media">
+				<video src="./files/Paper/CVPR25_iSegMan/Demo.mp4" playsinline autoplay loop preload="metadata" muted></video>
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">iSegMan: Interactive Segment-and-Manipulate 3D Gaussians</div>
+				<div class="pub-authors"><span class="me">Yian Zhao</span>, Wanshi Xu, Ruochong Zheng, Pengchong Qiao, Chang Liu, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue"><span>CVPR 2025</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://zhao-yian.github.io/iSegMan/" target="_blank">Project</a>
+					<a class="pill-link" href="files/Paper/CVPR25_iSegMan/Demo.mp4" target="_blank">Video</a>
+				</div>
+			</div>
+		</article>
 
-<table id="tbPublications" width="100%">
-	<tbody>
-	<tr>
-		<td width="250">
-		<img src="./files/institute/idea.png" width="200px" style="margin-left: 15px; padding-top: 0px;">
-		</td>
-		<td>
-		<p style="font-size: 15px"><b> IDEA 研究院 </b></p>
-		<p style="font-size: 12px">Mar. 2025 - Jun. 2025, Research Intern</p>
-		<p style="font-size: 12px">Supervised by Prof. <a href="https://www.leizhang.org/">Lei Zhang</a></p>
-		</td>
-	</tr>
-</tbody>
-</table>
+		<article class="pub-card">
+			<div class="pub-media">
+				<video src="./files/Paper/CVPR24_GraCo/Demo.mp4" playsinline autoplay loop preload="metadata" muted></video>
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">GraCo: Granularity-Controllable Interactive Segmentation</div>
+				<div class="pub-authors"><span class="me">Yian Zhao</span>, Kehan Li, Zesen Cheng, Pengchong Qiao, Xiawu Zheng, Rongrong Ji, Chang Liu, Li Yuan, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue">
+					<span>CVPR 2024</span>
+					<span class="badge-warm">Highlight (Top 2.5%)</span>
+				</div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2405.00587" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://zhao-yian.github.io/GraCo/" target="_blank">Project</a>
+					<a class="pill-link" href="files/Paper/CVPR24_GraCo/Demo.mp4" target="_blank">Video</a>
+				</div>
+			</div>
+		</article>
 
-<table id="tbPublications" width="100%">
-	<tbody>
-	<tr>
-		<td width="250">
-		<img src="./files/institute/tencent.jpg" width="200px" style="margin-left: 15px; padding-top: 0px;">
-		</td>
-		<td>
-		<p style="font-size: 15px"><b> Tencent </b></p>
-		<p style="font-size: 12px">Apr. 2024 - Mar. 2025, Research Intern</p>
-			<p style="font-size: 12px">Supervised by Dr. <a href="https://scholar.google.com/citations?user=T-HaQ84AAAAJ&hl=en">Yang Wu</a> and  Dr. <a href="https://scholar.google.com/citations?user=xUMuDgwAAAAJ&hl=en">Jun Zhang</a></p>
-		</td>
-	</tr>
-</tbody>
-</table>
+		<article class="pub-card">
+			<div class="pub-media">
+				<video src="./files/Paper/CVPR24_RT-DETR/Demo.mp4" playsinline autoplay loop preload="metadata" muted></video>
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">RT-DETRv2: Improved Baseline with Bag-of-Freebies for Real-Time Detection Transformer</div>
+				<div class="pub-authors">Wenyu Lv, <span class="me">Yian Zhao</span>, Qinyao Chang, Kui Huang, Guanzhong Wang, Yi Liu</div>
+				<div class="pub-venue"><span>Technical Report</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2407.17140" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://zhao-yian.github.io/RTDETR/" target="_blank">Project</a>
+					<a class="pill-link" href="files/Paper/CVPR24_RT-DETR/Demo.mp4" target="_blank">Video</a>
+				</div>
+			</div>
+		</article>
 
-<table id="tbPublications" width="100%">
-	<tbody>
-	<tr>
-		<td width="250">
-		<img src="./files/institute/baidu.png" width="200px" style="margin-left: 15px; padding-top: 0px;">
-		</td>
-		<td>
-		<p style="font-size: 15px"><b> Baidu </b></p>
-		<p style="font-size: 12px">Nov. 2022 - Jun. 2023, Research Intern</p>
-		<p style="font-size: 12px">Working with Res. <a href="https://scholar.google.com/citations?user=pERUva8AAAAJ&hl=en">Wenyu Lv</a></p>
-		</td>
-	</tr>
-</tbody>
-</table>
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/PV-VAE/PVVAE.png" alt="Video Generation with Predictive Latents">
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">Video Generation with Predictive Latents</div>
+				<div class="pub-authors"><span class="me">Yian Zhao</span>, Feng Wang, Qiushan Guo, Chang Liu, Jian Zhang, Jie Chen</div>
+				<div class="pub-venue"><span>Technical Report</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2605.02134v1" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://zhao-yian.github.io/PVVAE/" target="_blank">Project</a>
+				</div>
+			</div>
+		</article>
 
-<h2 id="education">Education</h2>
-	<table id="tbPublications" width="100%">
-		<tbody>
-		<tr>
-			<td width="320">
-			<img src="./files/institute/pku1.png" width="220px" style="margin-left: 40px">
-			</td>				
-			<td>
-				<p><b>Peking University (PKU), China</b></p>
-				<div style="font-size: 12px">PhD Student</a>.<div>
-				<div style="font-size: 12px">GPA: 3.89 / 4.00, Google Scholar Citations: 4300+</div>
-				<div style="font-size: 12px">Sep. 2023 - Jun. 2028 (expected)</div>
-			</td>
-		</tr>
-		</tbody>
-	</table>
-	<table id="tbPublications" width="100%">
-		<tbody>
-		<tr>
-			<td width="320">
-				<img src="./files/institute/dut.png" width="200px" style="margin-left: 50px">
-			</td>
-			<td>
-				<p><b>Dalian University of Technology (DUT), China</b></p>
-				<div style="font-size: 12px">Bachelor of Computer Science and Technology</div>
-				<div style="font-size: 12px">GPA: 3.78 / 4.00 (Top 1%), Outstanding Graduates</div>
-				<div style="font-size: 12px">Sep. 2019 - Jun. 2023<div>
-			</td>
-		</tr>
-		</tbody>
-	</table>
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/MIS.jpg" alt="Multi-granularity Interaction Simulation for Unsupervised Interactive Segmentation">
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">Multi-granularity Interaction Simulation for Unsupervised Interactive Segmentation</div>
+				<div class="pub-authors">Kehan Li, <span class="me">Yian Zhao</span>, Zhennan Wang, Zesen Cheng, Peng Jin, Xiangyang Ji, Li Yuan, Chang Liu, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue"><span>ICCV 2023</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2303.13399" target="_blank">Arxiv</a>
+					<a class="pill-link" href="https://github.com/lkhl/MIS" target="_blank">Project</a>
+				</div>
+			</div>
+		</article>
 
-<h2 id="awards">Competition Awards (Selected)</h2>
-<p></p>
-<table id="tbPublications" width="100%">
-	<tbody>
-	<tr>
-		<td width="250">
-			<img src="./files/institute/challenge_cup.png" width="200px" style="margin-left: 15px; padding-top: 0px;">
-		</td>
-		<td style="font-size: 15px;">
-			<b>16th "Challenge Cup" Liaoning Province College Students' Extracurricular Academic Science and Technology Works Competition</b>
-			<p><b>第十六届"挑战杯"辽宁省大学生课外学术科技作品竞赛</b></p>
-			<p><i style="color: red; display: inline;"><b>Grand Prize</b></i> 🏆 </p>
-			<div style="font-size: 15px">With Haojun Tang et al. Supervised by <a href="https://pf-wang.github.io">Prof. Pengfei Wang.</a></div>
-		</td>
-	</tr>
-	</tbody>
-</table>
-<table id="tbPublications" width="100%">
-	<tbody>
-	<tr>
-		<td width="250">
-<!--		<img src="./files/institute/huawei.png" width="200px" style="box-shadow: 4px 4px 8px #888; margin-left: 32px; margin-top: 0px;">-->
-			<img src="./files/institute/huawei.png" width="200px" style="margin-left: 15px; padding-top: 0px;">
-		</td>
-		<td style="font-size: 15px;">
-			<b>Huawei Developer Competition Autonomous Vehicle Challenge National Finals</b>
-			<p><b>华为开发者大赛无人车挑战赛全国总决赛</b></p>
-			<p><i style="color: red; display: inline;"><b>Winner</b></i> 🏆</p>
-			<div style="font-size: 15px">With Ziyu Yue, Ruixi You.</div>
-		</td>
-	</tr>
-	</tbody>
-</table>
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/ACSeg.jpg" alt="ACSeg">
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">ACSeg: Adaptive Conceptualization for Unsupervised Semantic Segmentation</div>
+				<div class="pub-authors">Kehan Li, Zhennan Wang, Zesen Cheng, Runyi Yu, <span class="me">Yian Zhao</span>, Guoli Song, Chang Liu, Li Yuan, Jie Chen<sup>&dagger;</sup></div>
+				<div class="pub-venue">
+					<span>CVPR 2023</span>
+					<span class="badge-warm">Highlight (Top 2.5%)</span>
+				</div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://arxiv.org/abs/2210.05944" target="_blank">Arxiv</a>
+				</div>
+			</div>
+		</article>
 
-<h2>Honors</h2>
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/JSAC.jpg" alt="Blockchain-Enhanced Federated Learning Market">
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">Blockchain-Enhanced Federated Learning Market With Social Internet of Things</div>
+				<div class="pub-authors">Pengfei Wang<sup>&dagger;</sup>, <span class="me">Yian Zhao</span>, Mohammad S. Obaidat, Zongzheng Wei, Heng Qi, Chi Lin, Yunming Xiao, Qiang Zhang</div>
+				<div class="pub-venue"><span>IEEE Journal on Selected Areas in Communications (JSAC, JCR Q1, IF=13.8)</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://ieeexplore.ieee.org/document/9918042/" target="_blank">Paper</a>
+				</div>
+			</div>
+		</article>
 
-<div style="height: 200px; overflow: auto; font-size: 15px;">
-	<ul>
-		<li> [2024] University-Level Merit Student, Peking University</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2024] Third Prize Scholarship, Peking University</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2023] Outstanding Graduates of Liaoning Province</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2022] BaoSteel Outstanding Student Scholarship (宝钢奖学金), Dalian University of Technology (Awarded to top 1% students)</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2022] University-Level Merit Student, Dalian University of Technology</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2022] First Prize Scholarship, Dalian University of Technology (Awarded to top 3-5% students in academic performance)</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2021] National Scholarship, Dalian University of Technology (Ministry of Education of China)</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2021] University-Level Merit Student, Dalian University of Technology</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2021] First Prize Scholarship, Dalian University of Technology (Awarded to top 3-5% students in academic performance)</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2020] National Encouragement Scholarship, Dalian University of Technology (Ministry of Education of China)</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2020] University-Level Merit Student, Dalian University of Technology</li>
-		<div style="margin-top: -10px;"></div>
-		<li> [2020] First Prize Scholarship, Dalian University of Technology (Awarded to top 3-5% students in academic performance)</li>
+		<article class="pub-card">
+			<div class="pub-media contain-media">
+				<img src="./files/Paper/IoT.jpg" alt="Federated Unlearning With Momentum Degradation">
+			</div>
+			<div class="pub-body">
+				<div class="pub-title">Federated Unlearning With Momentum Degradation</div>
+				<div class="pub-authors"><span class="me">Yian Zhao</span>, Pengfei Wang<sup>&dagger;</sup>, Heng Qi, Jianguo Huang, Zongzheng Wei, Qiang Zhang</div>
+				<div class="pub-venue"><span>IEEE Internet of Things Journal (JCR Q1, IF=8.2)</span></div>
+				<div class="pub-links">
+					<a class="pill-link" href="https://ieeexplore.ieee.org/document/10269017/" target="_blank">Paper</a>
+				</div>
+			</div>
+		</article>
+	</div>
+
+	<h2 id="experience">Internship &amp; Research Experience</h2>
+	<div class="card-list">
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/seed.png" alt="ByteDance Seed">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">ByteDance Seed</span>
+					<span class="entry-time">Jul. 2025 &ndash; Present</span>
+				</div>
+				<div class="entry-detail">
+					<p>Research Intern</p>
+					<p>Supervised by Feng Wang and Yan Zeng</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/idea.png" alt="IDEA Research">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">IDEA Research</span>
+					<span class="entry-time">Mar. 2025 &ndash; Jun. 2025</span>
+				</div>
+				<div class="entry-detail">
+					<p>Research Intern</p>
+					<p>Supervised by Prof. <a href="https://www.leizhang.org/" target="_blank">Lei Zhang</a></p>
+				</div>
+			</div>
+		</div>
+
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/tencent.jpg" alt="Tencent">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">Tencent</span>
+					<span class="entry-time">Apr. 2024 &ndash; Mar. 2025</span>
+				</div>
+				<div class="entry-detail">
+					<p>Research Intern</p>
+					<p>Supervised by Dr. <a href="https://scholar.google.com/citations?user=T-HaQ84AAAAJ&hl=en" target="_blank">Yang Wu</a> and Dr. <a href="https://scholar.google.com/citations?user=xUMuDgwAAAAJ&hl=en" target="_blank">Jun Zhang</a></p>
+				</div>
+			</div>
+		</div>
+
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/baidu.png" alt="Baidu">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">Baidu</span>
+					<span class="entry-time">Nov. 2022 &ndash; Jun. 2023</span>
+				</div>
+				<div class="entry-detail">
+					<p>Research Intern</p>
+					<p>Working with Res. <a href="https://scholar.google.com/citations?user=pERUva8AAAAJ&hl=en" target="_blank">Wenyu Lv</a></p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2 id="education">Education</h2>
+	<div class="card-list">
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/pku1.png" alt="Peking University">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">Peking University (PKU), China</span>
+					<span class="entry-time">Sep. 2023 &ndash; Jun. 2028 (expected)</span>
+				</div>
+				<div class="entry-detail">
+					<p>PhD Student</p>
+					<p>GPA: 3.89 / 4.00</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/dut.png" alt="Dalian University of Technology">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">Dalian University of Technology (DUT), China</span>
+					<span class="entry-time">Sep. 2019 &ndash; Jun. 2023</span>
+				</div>
+				<div class="entry-detail">
+					<p>Bachelor of Computer Science and Technology</p>
+					<p>GPA: 3.78 / 4.00 (Top 1%), Outstanding Graduates</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2 id="awards">Competition Awards (Selected)</h2>
+	<div class="card-list">
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/challenge_cup.png" alt="Challenge Cup">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">16th "Challenge Cup" Liaoning Province College Students' Extracurricular Academic Science and Technology Works Competition</span>
+				</div>
+				<div class="entry-detail">
+					<p><b>第十六届“挑战杯”辽宁省大学生课外学术科技作品竞赛</b></p>
+					<p><span class="badge-warm">Grand Prize 🏆</span></p>
+					<p>With Haojun Tang et al. Supervised by <a href="https://pf-wang.github.io" target="_blank">Prof. Pengfei Wang</a>.</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="entry-card">
+			<div class="entry-logo">
+				<img src="./files/institute/huawei.png" alt="Huawei Developer Competition">
+			</div>
+			<div class="entry-body">
+				<div class="entry-header">
+					<span class="entry-org">Huawei Developer Competition Autonomous Vehicle Challenge National Finals</span>
+				</div>
+				<div class="entry-detail">
+					<p><b>华为开发者大赛无人车挑战赛全国总决赛</b></p>
+					<p><span class="badge-warm">Winner 🏆</span></p>
+					<p>With Ziyu Yue, Ruixi You.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2>Honors</h2>
+	<div class="scroll-panel">
+		<ul class="timeline-list">
+			<li><span class="date-tag year-only">2026</span><span>ByteDance Scholarship (字节跳动奖学金, 24 recipients globally)</span></li>
+			<li><span class="date-tag year-only">2026</span><span>World's Top 2% Scientists, Stanford University &amp; Elsevier</span></li>
+			<li><span class="date-tag year-only">2025</span><span>Top 10 Student of the Year, National Engineering Research Center of Visual Technology (NERCVT), Peking University</span></li>
+			<li><span class="date-tag year-only">2024</span><span>University-Level Merit Student, Peking University</span></li>
+			<li><span class="date-tag year-only">2024</span><span>Third Prize Scholarship, Peking University</span></li>
+			<li><span class="date-tag year-only">2023</span><span>Outstanding Graduates of Liaoning Province</span></li>
+			<li><span class="date-tag year-only">2022</span><span>BaoSteel Outstanding Student Scholarship (宝钢奖学金), Dalian University of Technology (Awarded to top 1% students)</span></li>
+			<li><span class="date-tag year-only">2022</span><span>University-Level Merit Student, Dalian University of Technology</span></li>
+			<li><span class="date-tag year-only">2022</span><span>First Prize Scholarship, Dalian University of Technology (Awarded to top 3-5% students in academic performance)</span></li>
+			<li><span class="date-tag year-only">2021</span><span>National Scholarship, Dalian University of Technology (Ministry of Education of China)</span></li>
+			<li><span class="date-tag year-only">2021</span><span>University-Level Merit Student, Dalian University of Technology</span></li>
+			<li><span class="date-tag year-only">2021</span><span>First Prize Scholarship, Dalian University of Technology (Awarded to top 3-5% students in academic performance)</span></li>
+			<li><span class="date-tag year-only">2020</span><span>National Encouragement Scholarship, Dalian University of Technology (Ministry of Education of China)</span></li>
+			<li><span class="date-tag year-only">2020</span><span>University-Level Merit Student, Dalian University of Technology</span></li>
+			<li><span class="date-tag year-only">2020</span><span>First Prize Scholarship, Dalian University of Technology (Awarded to top 3-5% students in academic performance)</span></li>
+		</ul>
+	</div>
+
+	<h2>Clubs</h2>
+	<ul class="clean-list">
+		<li>2022 &ndash; Present, <a href="https://www.paddlepaddle.org.cn/ppdemd?n=/ppdemd/%E8%B5%B5%E7%A5%8E%E5%AE%89" target="_blank">PPDE (PaddlePaddle Developers Experts)</a> (PaddlePaddle is Baidu's open-source deep learning platform)</li>
+		<li>2022 &ndash; 2023, Founding leader of Dalian University of Technology PaddleClub</li>
+		<li>2023 &ndash; Present, <a href="https://www.openi.org.cn/" target="_blank">OpenI (OpenIntelligence) Community</a>, 2023 Active Contributor Award</li>
 	</ul>
+
+	<div id="footer">
+		<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+		<i>Latest updated in Dec. 2026</i>
+	</div>
 </div>
-
-<h2>Clubs</h2>
-<ur style="font-size: 15px">
-	<li>2022 - Present, <a href="https://www.paddlepaddle.org.cn/ppdemd?n=/ppdemd/%E8%B5%B5%E7%A5%8E%E5%AE%89">PPDE (PaddlePaddle Developers Experts)</a> (飞桨开发者技术专家, PaddlePaddle is Baidu's open-source deep learning platform)</li>
-	<div style="margin-top: -10px;"></div>
-	<li>2022 - 2023, Founding leader of Dalian University of Technology PaddleClub (飞桨领航团)</li>
-	<div style="margin-top: -10px;"></div>
-	<li>2023 - Present, Openl 启智社区, 荣获2023年积极贡献者奖</li>
-</ur>
-
-
-<h2>Reports</h2>
-<div style="font-size: 15px">
-<div style="height: 4px"></div>
-[5/2023], <a href="https://ai.henu.edu.cn/info/1087/2087.htm" target="_blank">河南大学人工智能学院百度飞桨校园AI DAY主题讲座</a>
-<div style="height: 4px"></div>
-[11/2022], <a href="https://www.paddlepaddle.org.cn/support/news?action=detail&id=3188" target="_blank">《挺进热门专业的学生，怎样用飞桨“卷”到保研机会？》</a>
-</div>
-
-
-<div style="margin: -20pt;"></div>
-<div id="footer">
-	<div id="footer-text"></div>
-</div>
-
-<!-- <div style="content: center;">
-	<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-	<span id="busuanzi_container_site_pv">本站总访问量<span id="busuanzi_value_site_pv"></span>次</span>
-</div> -->
-	<p><center><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-		<!-- <span id="busuanzi_container_site_pv"><span id="busuanzi_value_site_pv" style="color: red;"></span> Total Pageviews, since Apr.2024</center></p> -->
-		<a style="color: black; font-size: small;"><i>Latest updated in Jul. 2026</i></a>
-		<!-- <p></p><center> This cool template is stolen from <a href="https://tianxingchen.github.io/">Tianxing Chen</a></center><p></p> -->
-
-</div>
-
-<div class="jvectormap-tip"></div></body><grammarly-desktop-integration data-grammarly-shadow-root="true"><template shadowrootmode="open"><style>
-      div.grammarly-desktop-integration {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-        -moz-user-select: none;
-        -webkit-user-select: none;
-        -ms-user-select:none;
-        user-select:none;
-      }
-
-      div.grammarly-desktop-integration:before {
-        content: attr(data-content);
-      }
-    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>
+<script>
+	(function() {
+		var btn = document.getElementById('themeToggle');
+		if (!btn) return;
+		btn.addEventListener('click', function() {
+			var current = document.documentElement.getAttribute('data-theme') || 'dark';
+			var next = current === 'dark' ? 'light' : 'dark';
+			document.documentElement.setAttribute('data-theme', next);
+			localStorage.setItem('yian-theme', next);
+		});
+	})();
+</script>
+</body>
+</html>
