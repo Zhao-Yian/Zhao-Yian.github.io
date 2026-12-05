@@ -425,6 +425,14 @@ code {
   margin-top: 16px;
 }
 
+.paradigm-figure {
+  margin-top: 32px;
+}
+
+.framework-figure {
+  margin-bottom: 28px;
+}
+
 /* DEMOS & RESULTS SECTIONS */
 .demos,
 .results {

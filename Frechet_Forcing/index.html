@@ -133,7 +133,7 @@
               realistic continuation of its own scene that follows the commanded actions.
               <strong>Fréchet Forcing</strong> fine-tunes a world model together with its
               deployed multi-step sampler under three complementary constraints derived solely
-              from short real clips: <em>generative anchoring</em>, <em>context fidelity</em>,
+              from short real clips: <em>instruction following</em>, <em>context fidelity</em>,
               and <em>reality matching</em>.
             </p>
             <p>
@@ -161,6 +161,23 @@
             from spreading lattice artifacts on DROID and fades to black on Sekai within
             1,000 frames. <code>MiniWorld-1B-FF</code>, fine-tuned with Fréchet Forcing on
             381-frame clips, stays coherent through frame 4,000.
+          </figcaption>
+        </figure>
+
+        <figure class="paper-figure paradigm-figure reveal">
+          <button type="button" data-expand-src="assets/fig_paradigm.png" data-expand-alt="Comparison of regression-based, teacher-based, and Fréchet Forcing supervision paradigms" aria-label="Expand paradigm comparison figure">
+            <img
+              src="assets/fig_paradigm.png"
+              alt="Fréchet Forcing supervises long rollouts with short real clips compared to regression-based and teacher-based approaches"
+              loading="lazy"
+            />
+            <span>Click to expand</span>
+          </button>
+          <figcaption>
+            <strong>Fréchet Forcing supervises long rollouts with short real clips (Figure 2).</strong>
+            (a) Regression-based approaches rely on frame-aligned targets confined to short recorded clips.
+            (b) Teacher-based approaches depend on generative teachers that may lack action interfaces and can themselves drift.
+            (c) Fréchet Forcing uses Fréchet distance to match free-rollout statistics to real-data statistics beyond the recorded horizon.
           </figcaption>
         </figure>
       </section>
@@ -237,12 +254,32 @@
           </p>
         </div>
 
+        <figure class="paper-figure framework-figure reveal">
+          <button type="button" data-expand-src="assets/fig_framework.png" data-expand-alt="Overview of Fréchet Forcing framework: Instruction Following, Context Fidelity, and Reality Matching" aria-label="Expand Fréchet Forcing framework diagram">
+            <img
+              src="assets/fig_framework.png"
+              alt="Overview of Fréchet Forcing showing the instruction following loss L_ins, context fidelity loss L_ctx, and reality matching loss L_real"
+              loading="lazy"
+            />
+            <span>Click to expand</span>
+          </button>
+          <figcaption>
+            <strong>Overview of Fréchet Forcing (Figure 3).</strong>
+            The instruction following loss ℒ<sub>ins</sub> (left) supervises recorded continuations
+            conditioned on regenerated histories ending in the real terminal chunk. The context
+            fidelity loss ℒ<sub>ctx</sub> (centre) matches the distributions of source-centred
+            generated latent residuals and individually centred real latent residuals. The reality
+            matching loss ℒ<sub>real</sub> (right) aligns generated and real frame distributions in
+            the feature space of a frozen DINOv2 encoder.
+          </figcaption>
+        </figure>
+
         <div class="equation-banner reveal">
           <div class="eq-formula">
             <span class="eq-lhs">ℒ<sub>total</sub> =</span>
             <span class="eq-term anc">
-              <strong>ℒ<sub>anc</sub></strong>
-              <small>Generative anchoring</small>
+              <strong>ℒ<sub>ins</sub></strong>
+              <small>Instruction following</small>
             </span>
             <span class="eq-plus">+</span>
             <span class="eq-term ctx">
@@ -263,11 +300,11 @@
         </div>
 
         <div class="method-grid reveal">
-          <!-- Card 1: Generative Anchoring -->
+          <!-- Card 1: Instruction Following -->
           <article class="method-card">
             <div class="method-card-header">
               <span class="method-badge">01 · Regression on short window</span>
-              <h3>Generative Anchoring (ℒ<sub>anc</sub>)</h3>
+              <h3>Instruction Following (ℒ<sub>ins</sub>)</h3>
             </div>
             <p>
               Applies the flow-matching (FM) loss on <em>W</em> = 4 real chunks conditioned on a
@@ -341,11 +378,11 @@
 <span class="c-comment"># Dec: frozen VAE decoder;  phi: frozen DINOv2;  psi: latent moments</span>
 x, a = <span class="c-fn">sample_clip</span>()                    <span class="c-comment"># 381-frame real latents &amp; actions</span>
 
-<span class="c-comment"># 1. Generative anchoring: FM after a self-denoised history</span>
+<span class="c-comment"># 1. Instruction following: FM after a self-denoised history</span>
 c = randint(1, N)
 hist = <span class="c-fn">S</span>(G, <span class="c-fn">renoise</span>(x[:c], t=t_a), a).<span class="c-fn">detach</span>()
 hist[-1] = x[c-1]                       <span class="c-comment"># history ends on clean real chunk</span>
-L_anc = <span class="c-fn">flow_matching</span>(G, x[c:c+W], hist, a)
+L_ins = <span class="c-fn">flow_matching</span>(G, x[c:c+W], hist, a)
 
 <span class="c-comment"># 2. Free rollout from one real latent; last K chunks carry gradients</span>
 z = <span class="c-fn">S</span>(G, x[0], a)[-K:]
@@ -355,7 +392,7 @@ x_z = x[N-K:N]                          <span class="c-comment"># GT over the sa
 L_ctx  = <span class="c-fn">FD_ema</span>(<span class="c-fn">psi</span>(z) - <span class="c-fn">psi</span>(x_z).mean(0), ref_ctx, ema_ctx)
 L_real = <span class="c-fn">FD_ema</span>(<span class="c-fn">phi</span>(<span class="c-fn">Dec</span>(z)), ref_real, ema_real)
 
-(L_anc + L_ctx + L_real).<span class="c-fn">backward</span>()
+(L_ins + L_ctx + L_real).<span class="c-fn">backward</span>()
 optimizer.<span class="c-fn">step</span>()</code></pre>
           </div>
 
