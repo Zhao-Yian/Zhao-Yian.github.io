@@ -481,9 +481,11 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
               <h2>Quantitative evaluation over 4,000 frames</h2>
             </div>
             <p>
-              Evaluated on 32 held-out trajectories per domain up to frame 4,001 across six
-              horizon bins, comparing pretrained <code>MiniWorld-1B</code>, an
-              <code>FM-only</code> self-history baseline, and <code>MiniWorld-1B-FF</code>.
+              Evaluated on 32 held-out trajectories per setting up to frame 4,001 across two
+              backbones (<code>MiniWorld</code> and <code>LingBot-World 2.0</code>), comparing
+              Fréchet Forcing against pretrained checkpoints (<code>Base</code>), continued flow
+              matching (<code>FM</code>), Resampling Forcing (<code>RF</code>), and distribution
+              matching distillation (<code>DMD</code>).
             </p>
           </div>
 
@@ -511,31 +513,34 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
             <div class="result-viewer-header">
               <div class="result-tabs" role="tablist" aria-label="Choose quantitative table">
                 <button class="active" type="button" role="tab" data-result-tab="droid">
-                  DROID · Realism (Table 2)
+                  DROID · Quality (Table 1)
                 </button>
                 <button type="button" role="tab" data-result-tab="sekai">
-                  Sekai · Realism (Table 2)
+                  Sekai · Quality (Table 2)
+                </button>
+                <button type="button" role="tab" data-result-tab="stability">
+                  Visual Stability (Table 3)
                 </button>
                 <button type="button" role="tab" data-result-tab="control">
-                  Action Following (Table 3)
+                  Instruction Following (Table 4)
                 </button>
                 <button type="button" role="tab" data-result-tab="ablation">
-                  Ablations &amp; Seam (Tables 4 &amp; 5)
+                  Ablations (Tables 5 &amp; 6)
                 </button>
               </div>
             </div>
 
-            <!-- Tab 1: DROID Realism -->
+            <!-- Tab 1: DROID Distributional Quality (Table 1) -->
             <div class="result-pane active" data-pane="droid">
               <div class="pane-intro">
                 <div>
-                  <h3>Realism over 4,001 frames on DROID</h3>
+                  <h3>Long-horizon distributional quality on DROID (Table 1)</h3>
                   <p>
-                    Across all six horizon bins, <code>MiniWorld-1B-FF</code> keeps CLIP-FD
-                    within 30–44 and FVD within 39–81, achieving <strong>10× lower CLIP-FD</strong>
-                    and <strong>25× lower FVD</strong> than <code>MiniWorld-1B</code> in frames
-                    2,997–4,001. Manual inspection of 96 rollouts confirms 98% are artifact-free
-                    at frame 1,500 and 79% at frame 4,000 (vs. 0% for base).
+                    Evaluated on 32 held-out trajectories with <code>MiniWorld</code> up to frame
+                    4,001. Fréchet Forcing achieves the lowest CLIP-FD and FVD in all six horizon
+                    bins, reaching a final-bin FVD of <strong>72.5</strong> — over 94% lower than
+                    <code>FM</code> (1,977.0) and <code>RF</code> (1,255.0), and less than half of
+                    <code>DMD</code> (166.4).
                   </p>
                 </div>
               </div>
@@ -543,7 +548,17 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Metric / Model</th>
+                      <th rowspan="2">Method (MiniWorld)</th>
+                      <th colspan="6">CLIP-FD ↓</th>
+                      <th colspan="6">FVD ↓</th>
+                    </tr>
+                    <tr>
+                      <th>1–253</th>
+                      <th>253–509</th>
+                      <th>509–1k</th>
+                      <th>1k–1.8k</th>
+                      <th>1.8k–3k</th>
+                      <th>3k–4k</th>
                       <th>1–253</th>
                       <th>253–509</th>
                       <th>509–1k</th>
@@ -553,43 +568,49 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr class="group-row"><td colspan="7">CLIP-FD ↓ (lower is better)</td></tr>
-                    <tr class="gt-row"><td><em>GT (floor at same sample count)</em></td><td><em>6</em></td><td><em>10</em></td><td><em>5</em></td><td><em>5</em></td><td><em>5</em></td><td><em>5</em></td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>38</td><td>61</td><td>105</td><td>223</td><td>348</td><td>431</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>38</td><td>66</td><td>117</td><td>217</td><td>320</td><td>401</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>30</strong></td><td><strong>42</strong></td><td><strong>38</strong></td><td><strong>39</strong></td><td><strong>40</strong></td><td><strong>44</strong></td></tr>
-
-                    <tr class="group-row"><td colspan="7">FVD ↓ (I3D on 16-frame windows)</td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>45</td><td>80</td><td>177</td><td>733</td><td>2,000</td><td>2,058</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>44</td><td>89</td><td>194</td><td>546</td><td>1,420</td><td>1,873</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>39</strong></td><td><strong>66</strong></td><td><strong>57</strong></td><td><strong>62</strong></td><td><strong>70</strong></td><td><strong>81</strong></td></tr>
-
-                    <tr class="group-row"><td colspan="7">Brightness (ratio to GT; 1.00 is ideal)</td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td><strong>1.00</strong></td><td><strong>1.00</strong></td><td><strong>1.00</strong></td><td>1.02</td><td>1.03</td><td><strong>1.00</strong></td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>0.99</td><td>0.98</td><td>0.96</td><td>0.94</td><td>0.94</td><td>0.94</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>1.00</strong></td><td><strong>1.00</strong></td><td>0.99</td><td><strong>0.99</strong></td><td><strong>0.98</strong></td><td>0.98</td></tr>
-
-                    <tr class="group-row"><td colspan="7">Chunk-boundary flicker (1.0 = no periodic redraw)</td></tr>
-                    <tr class="gt-row"><td><em>GT reference</em></td><td><em>1.13</em></td><td><em>0.98</em></td><td><em>1.04</em></td><td><em>1.03</em></td><td><em>1.03</em></td><td><em>1.04</em></td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>1.08</td><td>1.12</td><td>1.12</td><td>1.22</td><td>1.35</td><td>1.46</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>1.06</td><td><strong>1.09</strong></td><td><strong>1.07</strong></td><td>1.13</td><td>1.25</td><td>1.37</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>1.09</strong></td><td>1.13</td><td>1.10</td><td><strong>1.11</strong></td><td><strong>1.11</strong></td><td><strong>1.11</strong></td></tr>
+                    <tr>
+                      <td>Base</td>
+                      <td>38.3</td><td>60.9</td><td>104.4</td><td>223.4</td><td>356.8</td><td>441.7</td>
+                      <td>45.6</td><td>81.1</td><td>177.0</td><td>721.4</td><td>1,964.0</td><td>2,013.3</td>
+                    </tr>
+                    <tr>
+                      <td>FM</td>
+                      <td>38.3</td><td>64.4</td><td>104.9</td><td>194.8</td><td>299.6</td><td>382.5</td>
+                      <td>43.5</td><td>85.8</td><td>163.0</td><td>466.7</td><td>1,408.0</td><td>1,977.0</td>
+                    </tr>
+                    <tr>
+                      <td>RF</td>
+                      <td>39.8</td><td>91.8</td><td>211.5</td><td>323.5</td><td>396.4</td><td>435.4</td>
+                      <td>45.4</td><td>118.2</td><td>407.6</td><td>765.0</td><td>1,021.7</td><td>1,255.0</td>
+                    </tr>
+                    <tr>
+                      <td>DMD</td>
+                      <td>33.2</td><td>48.9</td><td>52.5</td><td>53.4</td><td>51.9</td><td>53.3</td>
+                      <td>91.1</td><td>153.0</td><td>162.0</td><td>159.9</td><td>164.0</td><td>166.4</td>
+                    </tr>
+                    <tr class="ours-row">
+                      <td><strong>Fréchet Forcing (ours)</strong></td>
+                      <td><strong>30.3</strong></td><td><strong>41.7</strong></td><td><strong>38.2</strong></td><td><strong>37.9</strong></td><td><strong>38.7</strong></td><td><strong>43.0</strong></td>
+                      <td><strong>39.5</strong></td><td><strong>67.1</strong></td><td><strong>56.6</strong></td><td><strong>60.9</strong></td><td><strong>66.0</strong></td><td><strong>72.5</strong></td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Tab 2: Sekai Realism -->
+            <!-- Tab 2: Sekai Distributional Quality (Table 2) -->
             <div class="result-pane" data-pane="sekai" hidden>
               <div class="pane-intro">
                 <div>
-                  <h3>Realism over 4,001 frames on Sekai</h3>
+                  <h3>Long-horizon distributional quality on Sekai (Table 2)</h3>
                   <p>
-                    On Sekai camera-controlled exploration, pretrained <code>MiniWorld-1B</code>
-                    rapidly darkens (brightness drops to 0.40) and dissolves into noise.
-                    <code>MiniWorld-1B-FF</code> maintains stable exposure (0.92–1.07 of GT),
-                    eliminates chunk-boundary flicker (1.03–1.13), and reduces final-bin CLIP-FD
-                    and FVD by <strong>2.7×</strong>.
+                    Evaluated on 32 held-out rollouts per backbone up to frame 4,001. On
+                    <code>MiniWorld</code>, Fréchet Forcing reduces final-bin CLIP-FD and FVD to
+                    <strong>232.2</strong> and <strong>485.0</strong> (vs. DMD's 309.3 and 653.0).
+                    On <code>LingBot-World 2.0</code>, where <code>FM</code>, <code>RF</code>, and
+                    <code>DMD</code> all worsen late-horizon FVD over Base (388.8), Fréchet Forcing
+                    achieves the lowest FVD in every bin (<strong>351.2</strong> at 3k–4k) and the
+                    lowest CLIP-FD in five of six bins.
                   </p>
                 </div>
               </div>
@@ -597,7 +618,17 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Metric / Model</th>
+                      <th rowspan="2">Model / Method</th>
+                      <th colspan="6">CLIP-FD ↓</th>
+                      <th colspan="6">FVD ↓</th>
+                    </tr>
+                    <tr>
+                      <th>1–253</th>
+                      <th>253–509</th>
+                      <th>509–1k</th>
+                      <th>1k–1.8k</th>
+                      <th>1.8k–3k</th>
+                      <th>3k–4k</th>
                       <th>1–253</th>
                       <th>253–509</th>
                       <th>509–1k</th>
@@ -607,43 +638,144 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr class="group-row"><td colspan="7">CLIP-FD ↓ (lower is better)</td></tr>
-                    <tr class="gt-row"><td><em>GT (recorded up to frame 1,789)</em></td><td><em>128</em></td><td><em>131</em></td><td><em>122</em></td><td><em>110</em></td><td><em>—</em></td><td><em>—</em></td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>292</td><td>447</td><td>490</td><td>524</td><td>554</td><td>609</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>238</td><td>371</td><td>419</td><td>476</td><td>505</td><td>564</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>148</strong></td><td><strong>181</strong></td><td><strong>197</strong></td><td><strong>213</strong></td><td><strong>209</strong></td><td><strong>226</strong></td></tr>
+                    <tr class="group-row"><td colspan="13">MiniWorld (1B)</td></tr>
+                    <tr>
+                      <td>Base</td>
+                      <td>291.7</td><td>452.2</td><td>494.1</td><td>546.7</td><td>576.1</td><td>634.0</td>
+                      <td>375.0</td><td>1,080.0</td><td>1,108.0</td><td>1,230.0</td><td>1,198.0</td><td>1,239.0</td>
+                    </tr>
+                    <tr>
+                      <td>FM</td>
+                      <td>268.6</td><td>433.4</td><td>470.1</td><td>499.0</td><td>520.4</td><td>544.8</td>
+                      <td>321.0</td><td>1,032.0</td><td>1,103.0</td><td>1,090.0</td><td>1,164.0</td><td>1,121.0</td>
+                    </tr>
+                    <tr>
+                      <td>RF</td>
+                      <td>192.0</td><td>282.9</td><td>351.1</td><td>405.6</td><td>429.5</td><td>495.6</td>
+                      <td>240.0</td><td>541.0</td><td>773.0</td><td>887.0</td><td>953.0</td><td>1,051.0</td>
+                    </tr>
+                    <tr>
+                      <td>DMD</td>
+                      <td>170.3</td><td>250.7</td><td>299.3</td><td>311.2</td><td>304.1</td><td>309.3</td>
+                      <td><strong>159.0</strong></td><td>416.0</td><td>585.0</td><td>616.0</td><td>706.0</td><td>653.0</td>
+                    </tr>
+                    <tr class="ours-row">
+                      <td><strong>Fréchet Forcing (ours)</strong></td>
+                      <td><strong>147.1</strong></td><td><strong>181.1</strong></td><td><strong>200.8</strong></td><td><strong>225.1</strong></td><td><strong>219.0</strong></td><td><strong>232.2</strong></td>
+                      <td>180.0</td><td><strong>275.0</strong></td><td><strong>295.0</strong></td><td><strong>448.0</strong></td><td><strong>414.0</strong></td><td><strong>485.0</strong></td>
+                    </tr>
 
-                    <tr class="group-row"><td colspan="7">FVD ↓ (I3D on 16-frame windows)</td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>400</td><td>1,109</td><td>1,213</td><td>1,283</td><td>1,217</td><td>1,193</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>308</td><td>808</td><td>877</td><td>1,019</td><td>1,066</td><td>1,181</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>186</strong></td><td><strong>249</strong></td><td><strong>316</strong></td><td><strong>358</strong></td><td><strong>372</strong></td><td><strong>441</strong></td></tr>
-
-                    <tr class="group-row"><td colspan="7">Brightness (ratio to GT; 1.00 is ideal)</td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>0.89</td><td>0.77</td><td>0.68</td><td>0.61</td><td>0.50</td><td>0.40</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>0.90</td><td>0.79</td><td>0.80</td><td>0.79</td><td>0.70</td><td>0.59</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>1.01</strong></td><td><strong>1.02</strong></td><td><strong>1.02</strong></td><td><strong>1.07</strong></td><td><strong>1.01</strong></td><td><strong>0.92</strong></td></tr>
-
-                    <tr class="group-row"><td colspan="7">Chunk-boundary flicker (1.0 = no periodic redraw)</td></tr>
-                    <tr class="gt-row"><td><em>GT reference</em></td><td><em>1.01</em></td><td><em>1.01</em></td><td><em>1.00</em></td><td><em>1.02</em></td><td><em>—</em></td><td><em>—</em></td></tr>
-                    <tr><td>MiniWorld-1B (pretrained)</td><td>1.20</td><td>1.43</td><td>1.54</td><td>1.44</td><td>1.53</td><td>1.58</td></tr>
-                    <tr><td>FM-only (self-history baseline)</td><td>1.35</td><td>1.44</td><td>1.56</td><td>1.63</td><td>1.76</td><td>1.96</td></tr>
-                    <tr class="ours-row"><td><strong>MiniWorld-1B-FF (Ours)</strong></td><td><strong>1.03</strong></td><td><strong>1.03</strong></td><td><strong>1.04</strong></td><td><strong>1.09</strong></td><td><strong>1.10</strong></td><td><strong>1.13</strong></td></tr>
+                    <tr class="group-row"><td colspan="13">LingBot-World 2.0 (1.3B)</td></tr>
+                    <tr>
+                      <td>Base</td>
+                      <td>188.0</td><td>239.0</td><td>256.9</td><td>247.9</td><td>265.7</td><td>238.8</td>
+                      <td>332.9</td><td>417.2</td><td>383.8</td><td>392.8</td><td>389.6</td><td>388.8</td>
+                    </tr>
+                    <tr>
+                      <td>FM</td>
+                      <td>207.3</td><td>278.7</td><td>276.9</td><td>289.4</td><td>305.5</td><td>285.7</td>
+                      <td>386.8</td><td>545.3</td><td>499.8</td><td>582.3</td><td>571.2</td><td>561.6</td>
+                    </tr>
+                    <tr>
+                      <td>RF</td>
+                      <td>198.7</td><td>253.7</td><td>254.5</td><td>271.6</td><td>290.0</td><td>269.8</td>
+                      <td>369.9</td><td>530.6</td><td>485.4</td><td>509.0</td><td>509.4</td><td>501.0</td>
+                    </tr>
+                    <tr>
+                      <td>DMD</td>
+                      <td><strong>167.2</strong></td><td>216.4</td><td>236.9</td><td>264.6</td><td>272.2</td><td>278.1</td>
+                      <td>302.1</td><td>415.2</td><td>480.2</td><td>522.4</td><td>519.3</td><td>560.7</td>
+                    </tr>
+                    <tr class="ours-row">
+                      <td><strong>Fréchet Forcing (ours)</strong></td>
+                      <td>169.9</td><td><strong>193.7</strong></td><td><strong>208.6</strong></td><td><strong>231.8</strong></td><td><strong>225.3</strong></td><td><strong>235.3</strong></td>
+                      <td><strong>285.7</strong></td><td><strong>351.1</strong></td><td><strong>356.0</strong></td><td><strong>362.7</strong></td><td><strong>372.4</strong></td><td><strong>351.2</strong></td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Tab 3: Action Following -->
+            <!-- Tab 3: Late-Horizon Visual Stability (Table 3) -->
+            <div class="result-pane" data-pane="stability" hidden>
+              <div class="pane-intro">
+                <div>
+                  <h3>Late-horizon visual fidelity and stability on Sekai (Table 3)</h3>
+                  <p>
+                    Evaluated over frames 2,997–4,001 for both backbones. Brightness and sharpness
+                    are normalized to real-video values of 1.00, and the real-video boundary-flicker
+                    reference is 1.01. On <code>MiniWorld</code>, Base/RF darken severely while DMD
+                    overexposes (2.77) and oversharpens (5.77); Fréchet Forcing maintains natural
+                    exposure, lowest flicker (<strong>0.99</strong>), and highest DOVER
+                    (<strong>0.205</strong>). On <code>LingBot-World 2.0</code>, it reaches
+                    <strong>1.01</strong> brightness and <strong>0.287</strong> DOVER.
+                  </p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th rowspan="2">Method</th>
+                      <th colspan="4">MiniWorld</th>
+                      <th colspan="4">LingBot-World 2.0</th>
+                    </tr>
+                    <tr>
+                      <th>Brightness</th>
+                      <th>Sharpness</th>
+                      <th>Flicker</th>
+                      <th>DOVER ↑</th>
+                      <th>Brightness</th>
+                      <th>Sharpness</th>
+                      <th>Flicker</th>
+                      <th>DOVER ↑</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Base</td>
+                      <td>0.36</td><td>1.36</td><td>1.68</td><td>0.148</td>
+                      <td>0.82</td><td>1.41</td><td>1.39</td><td>0.205</td>
+                    </tr>
+                    <tr>
+                      <td>FM</td>
+                      <td>0.68</td><td>1.92</td><td>1.36</td><td>0.152</td>
+                      <td>0.88</td><td>0.57</td><td>1.37</td><td>0.172</td>
+                    </tr>
+                    <tr>
+                      <td>RF</td>
+                      <td>0.33</td><td>0.35</td><td>1.71</td><td>0.103</td>
+                      <td>0.94</td><td>0.63</td><td>1.37</td><td>0.196</td>
+                    </tr>
+                    <tr>
+                      <td>DMD</td>
+                      <td>2.77</td><td>5.77</td><td>1.02</td><td>0.095</td>
+                      <td>0.84</td><td>1.93</td><td>1.44</td><td>0.204</td>
+                    </tr>
+                    <tr class="ours-row">
+                      <td><strong>Fréchet Forcing (ours)</strong></td>
+                      <td><strong>0.83</strong></td><td><strong>0.78</strong></td><td><strong>0.99</strong></td><td><strong>0.205</strong></td>
+                      <td><strong>1.01</strong></td><td><strong>1.17</strong></td><td><strong>1.36</strong></td><td><strong>0.287</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab 4: Long-Horizon Instruction Following (Table 4) -->
             <div class="result-pane" data-pane="control" hidden>
               <div class="pane-intro">
                 <div>
-                  <h3>Action controllability over 4,000 frames (Table 3)</h3>
+                  <h3>Long-horizon instruction following on Sekai (Table 4)</h3>
                   <p>
-                    Gains in visual realism preserve and dramatically extend action
-                    controllability. On DROID forward-backward replay, PSNR stays above
-                    <strong>21.5 dB</strong> through frame 4,000 (vs. 8.9 dB for base). On Sekai,
-                    when counterfactually forked into left/right turns at frame 3,581,
-                    <strong>97%</strong> of branches turn in the commanded direction.
+                    Continuous tracking is measured by VGGT yaw correlation <em>r</em> over frames
+                    1,021–1,789; counterfactual left/right turns at frame 3,581 are evaluated by
+                    direction accuracy (Dir.%) and signed rotation gain (Gain%). Fréchet Forcing
+                    achieves <strong>96.9%</strong> turn direction accuracy on both backbones, with
+                    rotation gains of <strong>89.3%</strong> (MiniWorld) and <strong>79.2%</strong>
+                    (LingBot-World 2.0), outperforming DMD (83.0% and 59.8%). On DROID replay,
+                    <code>MiniWorld-FF</code> sustains <strong>21.4 dB</strong> PSNR (vs. 10.8 dB
+                    for FM/RF and 8.9 dB for Base).
                   </p>
                 </div>
               </div>
@@ -651,85 +783,63 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th rowspan="2">Model</th>
-                      <th colspan="6">DROID: PSNR to Replay GT (dB) ↑</th>
-                      <th>Sekai</th>
-                      <th colspan="2">Turn @ Frame 893</th>
-                      <th colspan="2">Turn @ Frame 3,581</th>
+                      <th rowspan="2">Method</th>
+                      <th colspan="3">MiniWorld</th>
+                      <th colspan="3">LingBot-World 2.0</th>
                     </tr>
                     <tr>
-                      <th>1–253</th>
-                      <th>253–509</th>
-                      <th>509–1k</th>
-                      <th>1k–1.8k</th>
-                      <th>1.8k–3k</th>
-                      <th>3k–4k</th>
                       <th>Yaw <em>r</em> ↑</th>
-                      <th>Dir. (%)</th>
-                      <th>Mag. (%)</th>
-                      <th>Dir. (%)</th>
-                      <th>Mag. (%)</th>
+                      <th>Dir. (%) ↑</th>
+                      <th>Gain (%)</th>
+                      <th>Yaw <em>r</em> ↑</th>
+                      <th>Dir. (%) ↑</th>
+                      <th>Gain (%)</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>MiniWorld-1B (pretrained)</td>
-                      <td><strong>25.0</strong></td>
-                      <td>21.8</td>
-                      <td>19.8</td>
-                      <td>15.7</td>
-                      <td>11.3</td>
-                      <td>8.9</td>
-                      <td>0.23</td>
-                      <td>59%</td>
-                      <td>19%</td>
-                      <td>47%</td>
-                      <td>−0.2%</td>
+                      <td>Base</td>
+                      <td>0.20</td><td>28.1</td><td>−6.5</td>
+                      <td>0.86</td><td>90.6</td><td>75.2</td>
                     </tr>
                     <tr>
-                      <td>FM-only (self-history)</td>
-                      <td>24.1</td>
-                      <td>21.4</td>
-                      <td>19.6</td>
-                      <td>16.3</td>
-                      <td>12.9</td>
-                      <td>10.4</td>
-                      <td>−0.13</td>
-                      <td>47%</td>
-                      <td>2%</td>
-                      <td>38%</td>
-                      <td>−2.8%</td>
+                      <td>FM</td>
+                      <td>0.16</td><td>56.2</td><td>18.9</td>
+                      <td>0.74</td><td>87.8</td><td>56.1</td>
+                    </tr>
+                    <tr>
+                      <td>RF</td>
+                      <td>0.10</td><td>50.0</td><td>−1.8</td>
+                      <td>0.78</td><td>90.6</td><td>58.4</td>
+                    </tr>
+                    <tr>
+                      <td>DMD</td>
+                      <td>0.88</td><td>93.8</td><td>83.0</td>
+                      <td>0.82</td><td>93.8</td><td>59.8</td>
                     </tr>
                     <tr class="ours-row">
-                      <td><strong>MiniWorld-1B-FF (Ours)</strong></td>
-                      <td>24.4</td>
-                      <td><strong>22.1</strong></td>
-                      <td><strong>22.4</strong></td>
-                      <td><strong>22.1</strong></td>
-                      <td><strong>21.8</strong></td>
-                      <td><strong>21.5</strong></td>
-                      <td><strong>0.69</strong></td>
-                      <td><strong>100%</strong></td>
-                      <td><strong>60%</strong></td>
-                      <td><strong>97%</strong></td>
-                      <td><strong>49%</strong></td>
+                      <td><strong>Fréchet Forcing (ours)</strong></td>
+                      <td><strong>0.91</strong></td><td><strong>96.9</strong></td><td><strong>89.3</strong></td>
+                      <td><strong>0.87</strong></td><td><strong>96.9</strong></td><td><strong>79.2</strong></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Tab 4: Ablations -->
+            <!-- Tab 5: Ablations (Tables 5 & 6) -->
             <div class="result-pane" data-pane="ablation" hidden>
               <div class="pane-intro">
                 <div>
-                  <h3>Component ablations &amp; anchoring seam analysis (Tables 4 &amp; 5)</h3>
+                  <h3>Loss-component &amp; loss-weight ablations (Tables 5 &amp; 6)</h3>
                   <p>
-                    Evaluated on the 1,789-frame Sekai recorded-trajectory protocol (frames
-                    1,021–1,789). Removing any single constraint reintroduces its corresponding
-                    failure mode: dropping reality matching causes blurry degenerate frames
-                    (CLIP-FD 395), dropping context fidelity causes darkening (0.74), and
-                    omitting self-generated history drops brightness to 0.44.
+                    <strong>Top (Table 5 — DROID, frames 2,997–4,001):</strong> Removing any single
+                    loss degrades late-horizon quality — dropping ℒ<sub>real</sub> raises FVD from
+                    72.5 to 202.7, dropping ℒ<sub>ctx</sub> raises CLIP-FD from 43.0 to 80.4, and
+                    dropping ℒ<sub>ins</sub> reduces replay PSNR and boundary continuity.
+                    <strong>Bottom (Table 6 — Sekai):</strong> Unit-weighted
+                    (<code>1, 1, 1</code>) training achieves the best balance across distributional
+                    quality, stability, and action response.
                   </p>
                 </div>
               </div>
@@ -737,97 +847,95 @@ optimizer.<span class="c-fn">step</span>()</code></pre>
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Configuration (Sekai frames 1,021–1,789)</th>
+                      <th>Table 5 · Loss-component ablation (MiniWorld on DROID, 3k–4k)</th>
+                      <th>PSNR ↑</th>
                       <th>CLIP-FD ↓</th>
                       <th>FVD ↓</th>
-                      <th>Sharpness (1=GT)</th>
-                      <th>Brightness (1=GT)</th>
-                      <th>Flicker (1.02=GT)</th>
+                      <th>Sharpness</th>
+                      <th>Flicker ↓</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Base</td>
+                      <td>8.9</td><td>441.7</td><td>2,013.3</td><td>1.56</td><td>1.46</td>
+                    </tr>
+                    <tr>
+                      <td>FM</td>
+                      <td>10.8</td><td>382.5</td><td>1,977.0</td><td>1.47</td><td>1.36</td>
+                    </tr>
+                    <tr>
+                      <td>w/o ℒ<sub>ins</sub></td>
+                      <td>20.3</td><td>48.9</td><td>93.1</td><td>1.16</td><td>1.20</td>
+                    </tr>
+                    <tr>
+                      <td>w/o ℒ<sub>ctx</sub></td>
+                      <td>20.5</td><td>80.4</td><td>130.0</td><td>1.12</td><td>1.13</td>
+                    </tr>
+                    <tr>
+                      <td>w/o ℒ<sub>real</sub></td>
+                      <td>19.1</td><td>79.4</td><td>202.7</td><td>1.32</td><td>1.14</td>
+                    </tr>
+                    <tr class="ours-row">
+                      <td><strong>Fréchet Forcing (ours)</strong></td>
+                      <td><strong>21.4</strong></td><td><strong>43.0</strong></td><td><strong>72.5</strong></td><td><strong>1.08</strong></td><td><strong>1.12</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-scroll" style="margin-top: 24px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th rowspan="2">Table 6 · Loss weights (ins, ctx, real) on Sekai</th>
+                      <th colspan="4">Video quality (frames 2,997–4,001)</th>
+                      <th colspan="2">Action response</th>
+                    </tr>
+                    <tr>
+                      <th>CLIP-FD ↓</th>
+                      <th>FVD ↓</th>
+                      <th>Sharpness</th>
+                      <th>Flicker ↓</th>
                       <th>Yaw <em>r</em> ↑</th>
-                      <th>Turn Dir. ↑</th>
+                      <th>Gain (%)</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr class="ours-row">
-                      <td><strong>MiniWorld-1B-FF (Full recipe, history ends on real chunk)</strong></td>
-                      <td><strong>226</strong></td>
-                      <td>518</td>
-                      <td>1.33</td>
-                      <td><strong>1.03</strong></td>
-                      <td>1.13</td>
-                      <td><strong>0.69</strong></td>
-                      <td><strong>1.00</strong></td>
+                      <td><strong>( 1, 1, 1 ) — Default</strong></td>
+                      <td><strong>232.2</strong></td><td><strong>485.0</strong></td><td><strong>0.78</strong></td><td><strong>0.99</strong></td>
+                      <td><strong>0.91</strong></td><td><strong>89.3</strong></td>
                     </tr>
                     <tr>
-                      <td>Context fidelity computed in pixel space</td>
-                      <td>230</td>
-                      <td><strong>336</strong></td>
-                      <td>0.70</td>
-                      <td>0.79</td>
-                      <td><strong>1.03</strong></td>
-                      <td>0.64</td>
-                      <td>0.97</td>
-                    </tr>
-                    <tr class="group-row"><td colspan="8">Ablations (with anchoring history re-rendered to the end)</td></tr>
-                    <tr>
-                      <td>History re-rendered to end (<em>t<sub>a</sub></em> = 0.7)</td>
-                      <td>248</td>
-                      <td>463</td>
-                      <td>1.42</td>
-                      <td>0.94</td>
-                      <td>1.35</td>
-                      <td>0.57</td>
-                      <td>0.94</td>
+                      <td>( 2, 1, 1 )</td>
+                      <td>335.6</td><td>665.7</td><td>0.27</td><td>1.33</td>
+                      <td>0.66</td><td>25.0</td>
                     </tr>
                     <tr>
-                      <td> − Context fidelity (ℒ<sub>ctx</sub>)</td>
-                      <td>264</td>
-                      <td>540</td>
-                      <td>0.68</td>
-                      <td>0.74</td>
-                      <td>1.29</td>
-                      <td>0.59</td>
-                      <td>0.91</td>
+                      <td>( 0.5, 1, 1 )</td>
+                      <td>332.9</td><td>793.0</td><td>0.57</td><td>1.29</td>
+                      <td>0.71</td><td>43.4</td>
                     </tr>
                     <tr>
-                      <td> − Self-generated history (clean GT history in FM)</td>
-                      <td>253</td>
-                      <td>564</td>
-                      <td>0.77</td>
-                      <td>0.44</td>
-                      <td>1.13</td>
-                      <td>0.63</td>
-                      <td>0.91</td>
+                      <td>( 1, 2, 1 )</td>
+                      <td>381.8</td><td>880.9</td><td>0.25</td><td>1.51</td>
+                      <td>0.55</td><td>13.5</td>
                     </tr>
                     <tr>
-                      <td> − Reality matching (ℒ<sub>real</sub>)</td>
-                      <td>395</td>
-                      <td>745</td>
-                      <td>0.58</td>
-                      <td>0.84</td>
-                      <td>1.39</td>
-                      <td>0.23</td>
-                      <td>0.75</td>
+                      <td>( 1, 0.5, 1 )</td>
+                      <td>294.2</td><td>638.5</td><td>0.22</td><td>1.26</td>
+                      <td>0.68</td><td>29.9</td>
                     </tr>
                     <tr>
-                      <td>FM-only baseline</td>
-                      <td>479</td>
-                      <td>1,002</td>
-                      <td>0.87</td>
-                      <td>0.73</td>
-                      <td>1.71</td>
-                      <td>−0.13</td>
-                      <td>0.47</td>
+                      <td>( 1, 1, 2 )</td>
+                      <td>393.3</td><td>893.3</td><td>0.30</td><td>1.37</td>
+                      <td>0.68</td><td>29.4</td>
                     </tr>
                     <tr>
-                      <td>MiniWorld-1B (pretrained)</td>
-                      <td>504</td>
-                      <td>1,154</td>
-                      <td>2.22</td>
-                      <td>0.58</td>
-                      <td>1.45</td>
-                      <td>0.23</td>
-                      <td>0.59</td>
+                      <td>( 1, 1, 0.5 )</td>
+                      <td>384.5</td><td>854.1</td><td>0.17</td><td>1.48</td>
+                      <td>0.50</td><td>14.8</td>
                     </tr>
                   </tbody>
                 </table>
