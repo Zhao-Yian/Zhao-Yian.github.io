@@ -34,16 +34,12 @@
         var toggle = document.querySelector('[data-theme-toggle]');
         if (!toggle) return;
 
-        var isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
-
         function renderTheme(theme) {
           if (theme !== 'light' && theme !== 'dark') {
             theme = 'dark';
           }
           var nextTheme = theme === 'dark' ? 'light' : 'dark';
           document.documentElement.dataset.theme = theme;
-          toggle.textContent = isZh ? (theme === 'dark' ? '浅色模式' : '黑夜模式') : (theme === 'dark' ? 'Light mode' : 'Dark mode');
-          toggle.setAttribute('aria-label', isZh ? '切换颜色模式' : 'Toggle color mode');
           toggle.setAttribute('aria-pressed', String(theme === 'dark'));
           toggle.dataset.nextTheme = nextTheme;
         }
@@ -69,7 +65,10 @@
         <div class="site-links">
           <a href="../">博客</a>
           <a class="language-switch" href="./" lang="en">English</a>
-          <button class="theme-toggle" type="button" data-theme-toggle>Light mode</button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深色主题" title="切换浅色或深色主题">
+            <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+            <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </button>
         </div>
       </nav>
     </header>
@@ -86,6 +85,7 @@
   <span>发布日期：2026-06-09</span>
   <span>字数：约 6,900</span>
   <span>阅读时间：约 14 分钟</span>
+  <span>主题：统一多模态预训练 &middot; 潜空间扩散 &middot; Flow Matching</span>
 </div>
 
 <details class="toc-card" open="">
