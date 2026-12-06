@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="author" content="Yian Zhao">
 	<meta name="keywords" content="Fréchet Forcing, World Models, Streaming Video Generation, Long-Horizon Rollout, MiniWorld, LingBot-World 2.0, Yian Zhao">
-	<meta name="description" content="Fréchet Forcing：基于分布级监督的长时程流式世界模型后训练框架，无需教师模型或长视频真值，仅用 381 帧短视频片段即可在 MiniWorld 与 LingBot-World 2.0 上实现 4,000 帧以上的高保真可控展开。">
-	<title>Fréchet Forcing：基于分布级监督的长时程流式世界模型后训练 | Yian Zhao</title>
+	<meta name="description" content="Fréchet Forcing is a teacher-free post-training framework for streaming world models. With only 381-frame training clips, it sustains high-fidelity, controllable rollouts beyond 4,000 frames on MiniWorld and LingBot-World 2.0.">
+	<title>Fréchet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models | Yian Zhao</title>
+	<link rel="alternate" hreflang="en" href="./">
+	<link rel="alternate" hreflang="zh-CN" href="zh.html">
 	<script>
 		(function() {
 			var saved = null;
@@ -28,926 +30,7 @@
 		};
 	</script>
 	<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-	<style>
-		:root,
-		[data-theme="dark"] {
-			color-scheme: dark;
-			--bg-base: #1a1e1c;
-			--bg-end: #1e2321;
-			--body-grad: linear-gradient(180deg, rgba(26, 30, 28, 0.24) 0%, rgba(30, 35, 33, 0.96) 460px, #1e2321 100%), #1a1e1c;
-			--mesh-bg:
-				radial-gradient(circle at 18% 22%, rgba(62, 102, 83, 0.22), transparent 28%),
-				radial-gradient(circle at 76% 16%, rgba(72, 110, 92, 0.16), transparent 26%),
-				radial-gradient(circle at 82% 70%, rgba(52, 84, 69, 0.14), transparent 28%),
-				linear-gradient(135deg, #1d2420 0%, #222a26 48%, #1c211f 100%);
-			--grid-line: rgba(255, 255, 255, 0.03);
-			--nav-bg: rgba(33, 38, 36, 0.84);
-			--nav-border: rgba(255, 255, 255, 0.11);
-			--card-bg: rgba(39, 45, 42, 0.90);
-			--card-bg-solid: #252b28;
-			--card-soft: rgba(255, 255, 255, 0.035);
-			--card-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
-			--primary: #9ab9a8;
-			--primary-dark: #c4dacd;
-			--primary-mid: #314b3f;
-			--primary-soft: rgba(154, 185, 168, 0.12);
-			--heading: #eff3f0;
-			--text: #d3dad6;
-			--text-muted: #98a29d;
-			--border: rgba(255, 255, 255, 0.09);
-			--border-strong: rgba(255, 255, 255, 0.19);
-			--pill-bg: rgba(255, 255, 255, 0.05);
-			--code-bg: #161a18;
-			--inline-code-bg: rgba(255, 255, 255, 0.08);
-			--figure-plate: #ffffff;
-			--row-highlight: rgba(154, 185, 168, 0.11);
-			--row-group: rgba(255, 255, 255, 0.04);
-		}
-
-		[data-theme="light"] {
-			color-scheme: light;
-			--bg-base: #f4f6f4;
-			--bg-end: #f9faf9;
-			--body-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(249, 250, 249, 0.96) 460px, #f9faf9 100%), #f4f6f4;
-			--mesh-bg:
-				radial-gradient(circle at 18% 22%, rgba(168, 194, 180, 0.26), transparent 28%),
-				radial-gradient(circle at 76% 16%, rgba(188, 208, 197, 0.20), transparent 26%),
-				linear-gradient(135deg, #ecf1ee 0%, #f3f6f4 48%, #f8f9f8 100%);
-			--grid-line: rgba(26, 31, 28, 0.03);
-			--nav-bg: rgba(255, 255, 255, 0.84);
-			--nav-border: rgba(26, 31, 28, 0.09);
-			--card-bg: rgba(255, 255, 255, 0.94);
-			--card-bg-solid: #ffffff;
-			--card-soft: rgba(26, 31, 28, 0.025);
-			--card-shadow: 0 14px 40px rgba(20, 26, 23, 0.06);
-			--primary: #2f5241;
-			--primary-dark: #1f3b2e;
-			--primary-mid: #274436;
-			--primary-soft: rgba(47, 82, 65, 0.08);
-			--heading: #1a1f1c;
-			--text: #2a312d;
-			--text-muted: #5d6761;
-			--border: rgba(26, 31, 28, 0.09);
-			--border-strong: rgba(26, 31, 28, 0.18);
-			--pill-bg: #f4f7f5;
-			--code-bg: #1e2421;
-			--inline-code-bg: rgba(26, 31, 28, 0.065);
-			--figure-plate: #ffffff;
-			--row-highlight: rgba(47, 82, 65, 0.08);
-			--row-group: rgba(26, 31, 28, 0.035);
-		}
-
-		* {
-			box-sizing: border-box;
-		}
-
-		html {
-			background: var(--bg-base);
-			scroll-behavior: smooth;
-		}
-
-		body {
-			margin: 0;
-			position: relative;
-			z-index: 0;
-			overflow-x: hidden;
-			color: var(--text);
-			background: var(--body-grad);
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-			font-size: 16px;
-			line-height: 1.78;
-			-webkit-font-smoothing: antialiased;
-		}
-
-		body:before {
-			content: "";
-			position: fixed;
-			top: -20%;
-			left: -20%;
-			z-index: 0;
-			width: 140%;
-			height: 580px;
-			pointer-events: none;
-			background: var(--mesh-bg);
-			filter: blur(36px);
-		}
-
-		body:after {
-			content: "";
-			position: fixed;
-			top: 0;
-			left: 0;
-			z-index: 0;
-			width: 100%;
-			height: 480px;
-			pointer-events: none;
-			background:
-				linear-gradient(var(--grid-line) 1px, transparent 1px),
-				linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-			background-size: 48px 48px;
-			mask-image: linear-gradient(to bottom, black, transparent);
-		}
-
-		.page-shell {
-			position: relative;
-			z-index: 1;
-			width: min(100% - 2rem, 980px);
-			margin: 0 auto;
-			padding: 18px 0 72px;
-		}
-
-		a {
-			color: var(--primary);
-			text-decoration: none;
-			transition: color 0.16s ease, border-color 0.16s ease;
-		}
-
-		a:hover {
-			color: var(--primary-dark);
-		}
-
-		/* Top navigation */
-		.top-nav {
-			position: sticky;
-			top: 12px;
-			z-index: 100;
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			gap: 16px;
-			margin-bottom: 34px;
-			padding: 10px 18px;
-			border: 1px solid var(--nav-border);
-			border-radius: 999px;
-			background: var(--nav-bg);
-			backdrop-filter: blur(18px);
-			-webkit-backdrop-filter: blur(18px);
-			box-shadow: var(--card-shadow);
-			font-size: 14.5px;
-		}
-
-		.top-nav .nav-brand {
-			color: var(--heading);
-			font-weight: 700;
-			font-size: 15.5px;
-			padding: 4px 8px;
-		}
-
-		.top-nav .nav-links {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			flex-wrap: wrap;
-		}
-
-		.top-nav .nav-links a {
-			color: var(--text);
-			font-weight: 600;
-			padding: 5px 12px;
-			border-radius: 999px;
-		}
-
-		.top-nav .nav-links a:hover {
-			color: var(--heading);
-			background: var(--primary-soft);
-		}
-
-		.theme-toggle {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			width: 34px;
-			height: 34px;
-			padding: 0;
-			border: 1px solid var(--border);
-			border-radius: 999px;
-			background: var(--pill-bg);
-			color: var(--text);
-			cursor: pointer;
-			transition: all 0.18s ease;
-		}
-
-		.theme-toggle:hover {
-			background: var(--primary-soft);
-			border-color: var(--border-strong);
-			color: var(--heading);
-		}
-
-		.theme-toggle svg {
-			width: 17px;
-			height: 17px;
-			display: block;
-		}
-
-		[data-theme="dark"] .theme-toggle .icon-moon,
-		[data-theme="light"] .theme-toggle .icon-sun {
-			display: none;
-		}
-
-		/* Article container */
-		.article {
-			max-width: 100%;
-		}
-
-		.post-actions {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: 8px 10px;
-			margin-bottom: 16px;
-			font-size: 13.5px;
-		}
-
-		.post-actions a {
-			display: inline-flex;
-			align-items: center;
-			padding: 4px 12px;
-			border: 1px solid var(--border-strong);
-			border-radius: 999px;
-			background: var(--pill-bg);
-			color: var(--text);
-			font-weight: 600;
-		}
-
-		.post-actions a:hover {
-			background: var(--primary-mid);
-			border-color: var(--primary-mid);
-			color: #eff4f0;
-		}
-
-		h1 {
-			margin: 0 0 14px;
-			font-size: clamp(1.85rem, 3.8vw, 2.68rem);
-			line-height: 1.24;
-			letter-spacing: -0.02em;
-			color: var(--heading);
-		}
-
-		.post-subtitle {
-			margin: 0 0 18px;
-			font-size: 1.04rem;
-			color: var(--text-muted);
-			line-height: 1.65;
-		}
-
-		.post-meta {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px 20px;
-			padding: 12px 0 18px;
-			margin-bottom: 24px;
-			border-bottom: 1px solid var(--border);
-			font-size: 13.5px;
-			color: var(--text-muted);
-		}
-
-		.post-meta strong {
-			color: var(--text);
-			font-weight: 600;
-		}
-
-		/* TOC */
-		.toc-card {
-			margin: 0 0 28px;
-			padding: 16px 20px;
-			border: 1px solid var(--border);
-			border-radius: 16px;
-			background: var(--card-bg);
-			box-shadow: var(--card-shadow);
-		}
-
-		.toc-card summary {
-			cursor: pointer;
-			font-weight: 700;
-			color: var(--heading);
-			font-size: 15px;
-			user-select: none;
-		}
-
-		.toc-card ul {
-			margin: 12px 0 2px;
-			padding-left: 20px;
-			columns: 2;
-			column-gap: 28px;
-			font-size: 14px;
-			line-height: 1.85;
-		}
-
-		.toc-card li {
-			break-inside: avoid;
-			color: var(--text-muted);
-		}
-
-		.toc-card a {
-			color: var(--text);
-		}
-
-		.toc-card a:hover {
-			color: var(--primary);
-		}
-
-		/* Typography */
-		h2 {
-			margin: 48px 0 16px;
-			padding-top: 20px;
-			border-top: 1px solid var(--border);
-			font-size: clamp(1.38rem, 2.4vw, 1.72rem);
-			line-height: 1.32;
-			letter-spacing: -0.015em;
-			color: var(--heading);
-			scroll-margin-top: 84px;
-		}
-
-		h3 {
-			margin: 28px 0 12px;
-			font-size: clamp(1.1rem, 1.8vw, 1.26rem);
-			line-height: 1.38;
-			color: var(--heading);
-			scroll-margin-top: 84px;
-		}
-
-		p {
-			margin: 0 0 16px;
-		}
-
-		ul, ol {
-			margin: 0 0 18px;
-			padding-left: 24px;
-		}
-
-		li {
-			margin-bottom: 6px;
-		}
-
-		blockquote {
-			margin: 18px 0 26px;
-			padding: 16px 20px;
-			border-left: 3px solid var(--primary);
-			border-radius: 0 14px 14px 0;
-			background: var(--card-bg);
-			color: var(--text);
-			font-size: 15.2px;
-		}
-
-		blockquote p:last-child {
-			margin-bottom: 0;
-		}
-
-		code {
-			font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-			font-size: 0.88em;
-			padding: 0.14em 0.42em;
-			border-radius: 6px;
-			background: var(--inline-code-bg);
-			color: var(--heading);
-		}
-
-		pre {
-			margin: 18px 0 24px;
-			padding: 18px 20px;
-			border: 1px solid var(--border);
-			border-radius: 14px;
-			background: var(--code-bg);
-			color: #e4eae6;
-			overflow-x: auto;
-			font-size: 13.4px;
-			line-height: 1.62;
-		}
-
-		pre code {
-			background: transparent;
-			padding: 0;
-			color: inherit;
-			font-size: inherit;
-		}
-
-		.c-comment { color: #7f9488; }
-		.c-fn { color: #9fd4b6; }
-
-		.math-block {
-			margin: 18px 0;
-			overflow-x: auto;
-			padding: 4px 0;
-		}
-
-		/* Figures */
-		.paper-figure {
-			margin: 26px 0 30px;
-			padding: 16px;
-			border: 1px solid var(--border);
-			border-radius: 18px;
-			background: var(--card-bg);
-			box-shadow: var(--card-shadow);
-		}
-
-		.figure-trigger {
-			position: relative;
-			display: block;
-			width: 100%;
-			padding: 0;
-			border: none;
-			border-radius: 12px;
-			overflow: hidden;
-			background: var(--figure-plate);
-			cursor: zoom-in;
-		}
-
-		.figure-trigger img {
-			display: block;
-			width: 100%;
-			height: auto;
-		}
-
-		.figure-zoom-hint {
-			position: absolute;
-			right: 10px;
-			bottom: 10px;
-			padding: 4px 10px;
-			border-radius: 999px;
-			background: rgba(20, 24, 22, 0.78);
-			color: #f1f4f2;
-			font-size: 12px;
-			font-weight: 600;
-			opacity: 0.85;
-			transition: opacity 0.16s ease;
-		}
-
-		.figure-trigger:hover .figure-zoom-hint {
-			opacity: 1;
-		}
-
-		.paper-figure figcaption {
-			margin-top: 12px;
-			font-size: 13.8px;
-			line-height: 1.65;
-			color: var(--text-muted);
-		}
-
-		.paper-figure figcaption strong {
-			color: var(--heading);
-		}
-
-		/* Interactive Media Card */
-		.media-showcase {
-			margin: 26px 0 32px;
-			padding: 18px;
-			border: 1px solid var(--border);
-			border-radius: 18px;
-			background: var(--card-bg);
-			box-shadow: var(--card-shadow);
-		}
-
-		.media-toolbar {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: center;
-			gap: 10px 14px;
-			margin-bottom: 14px;
-		}
-
-		.media-toolbar-label {
-			font-size: 14px;
-			font-weight: 700;
-			color: var(--heading);
-		}
-
-		.segmented {
-			display: inline-flex;
-			flex-wrap: wrap;
-			gap: 6px;
-		}
-
-		.segmented button,
-		.tab-btn {
-			padding: 6px 13px;
-			border: 1px solid var(--border-strong);
-			border-radius: 999px;
-			background: var(--pill-bg);
-			color: var(--text);
-			font-size: 13px;
-			font-weight: 600;
-			cursor: pointer;
-			transition: all 0.16s ease;
-		}
-
-		.segmented button:hover,
-		.tab-btn:hover {
-			border-color: var(--primary);
-			color: var(--heading);
-		}
-
-		.segmented button.active,
-		.tab-btn.active {
-			background: var(--primary-mid);
-			border-color: var(--primary-mid);
-			color: #f1f5f2;
-		}
-
-		.video-stage {
-			border-radius: 12px;
-			overflow: hidden;
-			background: #0d100f;
-			border: 1px solid var(--border);
-		}
-
-		.video-stage video {
-			display: block;
-			width: 100%;
-			max-height: 540px;
-			object-fit: contain;
-			background: #0d100f;
-		}
-
-		.media-caption {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			gap: 6px 16px;
-			margin-top: 12px;
-			font-size: 13.5px;
-			color: var(--text-muted);
-		}
-
-		.media-caption strong {
-			color: var(--heading);
-		}
-
-		/* Key metrics strip */
-		.metric-strip {
-			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 14px;
-			margin: 22px 0 28px;
-		}
-
-		.metric-box {
-			padding: 16px 18px;
-			border: 1px solid var(--border);
-			border-radius: 16px;
-			background: var(--card-bg);
-		}
-
-		.metric-box strong {
-			display: block;
-			font-size: 1.46rem;
-			line-height: 1.2;
-			color: var(--heading);
-			margin-bottom: 4px;
-		}
-
-		.metric-box span {
-			font-size: 13px;
-			color: var(--text-muted);
-			line-height: 1.45;
-			display: block;
-		}
-
-		/* Tables */
-		.table-card {
-			margin: 22px 0 28px;
-			border: 1px solid var(--border);
-			border-radius: 16px;
-			background: var(--card-bg);
-			overflow: hidden;
-			box-shadow: var(--card-shadow);
-		}
-
-		.table-header {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: center;
-			gap: 10px;
-			padding: 13px 18px;
-			border-bottom: 1px solid var(--border);
-			background: var(--card-soft);
-			font-size: 13.8px;
-			font-weight: 700;
-			color: var(--heading);
-		}
-
-		.table-scroll {
-			overflow-x: auto;
-		}
-
-		table {
-			width: 100%;
-			border-collapse: collapse;
-			font-size: 13.4px;
-			line-height: 1.5;
-		}
-
-		th, td {
-			padding: 9px 11px;
-			text-align: left;
-			border-bottom: 1px solid var(--border);
-			white-space: nowrap;
-		}
-
-		thead th {
-			color: var(--heading);
-			font-weight: 700;
-			background: var(--card-soft);
-		}
-
-		tbody tr:last-child td {
-			border-bottom: none;
-		}
-
-		tr.group-row td {
-			background: var(--row-group);
-			color: var(--text-muted);
-			font-weight: 700;
-			font-size: 12.6px;
-		}
-
-		tr.ours-row td {
-			background: var(--row-highlight);
-			color: var(--heading);
-		}
-
-		.table-note {
-			padding: 10px 18px 14px;
-			font-size: 12.8px;
-			color: var(--text-muted);
-			border-top: 1px solid var(--border);
-		}
-
-		/* Interactive clip gallery */
-		.gallery-controls {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: center;
-			gap: 12px;
-			margin-bottom: 16px;
-		}
-
-		.clip-grid {
-			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 14px;
-		}
-
-		.clip-card {
-			position: relative;
-			border: 1px solid var(--border);
-			border-radius: 14px;
-			overflow: hidden;
-			background: #101412;
-			cursor: pointer;
-			transition: transform 0.18s ease, border-color 0.18s ease;
-		}
-
-		.clip-card:hover {
-			transform: translateY(-2px);
-			border-color: var(--primary);
-		}
-
-		.clip-card video {
-			display: block;
-			width: 100%;
-			aspect-ratio: 4 / 3;
-			object-fit: cover;
-			background: #0d100f;
-		}
-
-		.clip-badge {
-			position: absolute;
-			top: 8px;
-			left: 8px;
-			padding: 3px 8px;
-			border-radius: 999px;
-			background: rgba(16, 20, 18, 0.78);
-			color: #edf2ef;
-			font-size: 11.5px;
-			font-weight: 600;
-			backdrop-filter: blur(6px);
-		}
-
-		.clip-meta {
-			padding: 10px 12px;
-			background: var(--card-bg-solid);
-			border-top: 1px solid var(--border);
-		}
-
-		.clip-meta span {
-			display: block;
-			font-size: 11.5px;
-			color: var(--text-muted);
-			margin-bottom: 2px;
-		}
-
-		.clip-meta strong {
-			display: -webkit-box;
-			-webkit-line-clamp: 2;
-			-webkit-box-orient: vertical;
-			overflow: hidden;
-			font-size: 12.8px;
-			line-height: 1.42;
-			color: var(--heading);
-			font-weight: 600;
-		}
-
-		.grid-video-list {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 16px;
-		}
-
-		.grid-video-list.single {
-			grid-template-columns: 1fr;
-		}
-
-		.grid-video-card {
-			border: 1px solid var(--border);
-			border-radius: 14px;
-			overflow: hidden;
-			background: var(--card-bg-solid);
-		}
-
-		.grid-video-card video {
-			display: block;
-			width: 100%;
-			background: #0d100f;
-		}
-
-		.grid-video-card .grid-meta {
-			padding: 10px 14px;
-			font-size: 13px;
-			color: var(--text-muted);
-			border-top: 1px solid var(--border);
-		}
-
-		.grid-video-card .grid-meta strong {
-			display: block;
-			color: var(--heading);
-			margin-bottom: 2px;
-		}
-
-		.gallery-footer {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: center;
-			gap: 10px;
-			margin-top: 14px;
-			font-size: 13px;
-			color: var(--text-muted);
-		}
-
-		/* Modals */
-		dialog.lightbox {
-			width: min(94vw, 1080px);
-			max-height: 92vh;
-			padding: 18px;
-			border: 1px solid var(--border-strong);
-			border-radius: 18px;
-			background: var(--card-bg-solid);
-			color: var(--text);
-			box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-		}
-
-		dialog.lightbox::backdrop {
-			background: rgba(10, 13, 12, 0.78);
-			backdrop-filter: blur(4px);
-		}
-
-		.lightbox-bar {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-			gap: 12px;
-			margin-bottom: 12px;
-		}
-
-		.lightbox-title {
-			font-size: 14.5px;
-			color: var(--heading);
-			font-weight: 600;
-		}
-
-		.lightbox-sub {
-			font-size: 12.5px;
-			color: var(--text-muted);
-			display: block;
-		}
-
-		.lightbox-actions {
-			display: flex;
-			gap: 8px;
-		}
-
-		.lightbox-btn {
-			padding: 6px 12px;
-			border: 1px solid var(--border-strong);
-			border-radius: 999px;
-			background: var(--pill-bg);
-			color: var(--heading);
-			font-size: 13px;
-			font-weight: 600;
-			cursor: pointer;
-		}
-
-		.lightbox-btn:hover {
-			background: var(--primary-mid);
-			border-color: var(--primary-mid);
-			color: #f1f5f2;
-		}
-
-		.lightbox-body img {
-			display: block;
-			width: 100%;
-			max-height: 78vh;
-			object-fit: contain;
-			border-radius: 10px;
-			background: #ffffff;
-		}
-
-		.lightbox-body video {
-			display: block;
-			width: 100%;
-			max-height: 74vh;
-			object-fit: contain;
-			border-radius: 10px;
-			background: #0d100f;
-		}
-
-		/* References & Footer */
-		.references {
-			list-style: none;
-			padding-left: 0;
-			font-size: 13.8px;
-			line-height: 1.7;
-			color: var(--text-muted);
-		}
-
-		.references li {
-			margin-bottom: 8px;
-		}
-
-		.citation-box {
-			position: relative;
-		}
-
-		.copy-btn {
-			position: absolute;
-			top: 12px;
-			right: 12px;
-			padding: 5px 11px;
-			border: 1px solid rgba(255, 255, 255, 0.22);
-			border-radius: 999px;
-			background: rgba(255, 255, 255, 0.08);
-			color: #e4eae6;
-			font-size: 12px;
-			font-weight: 600;
-			cursor: pointer;
-		}
-
-		.copy-btn:hover {
-			background: var(--primary-mid);
-			border-color: var(--primary-mid);
-		}
-
-		.article-footer {
-			margin-top: 52px;
-			padding-top: 22px;
-			border-top: 1px solid var(--border);
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: center;
-			gap: 12px;
-			font-size: 13.5px;
-			color: var(--text-muted);
-		}
-
-		@media (max-width: 760px) {
-			.toc-card ul {
-				columns: 1;
-			}
-			.metric-strip {
-				grid-template-columns: 1fr;
-			}
-			.clip-grid {
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-			}
-			.grid-video-list {
-				grid-template-columns: 1fr;
-			}
-		}
-
-		@media (max-width: 520px) {
-			.clip-grid {
-				grid-template-columns: 1fr;
-			}
-			.top-nav {
-				border-radius: 18px;
-				padding: 10px 14px;
-			}
-		}
-	</style>
+	<link rel="stylesheet" href="article.css">
 </head>
 <body>
 <div class="page-shell">
@@ -957,7 +40,8 @@
 			<a href="../../">Home</a>
 			<a href="../">Blog</a>
 			<a href="../../Frechet_Forcing/" target="_blank" rel="noopener">Project Page</a>
-			<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换浅色或深色主题" title="Switch light / dark theme">
+			<a class="language-switch" href="zh.html" lang="zh-CN" hreflang="zh-CN">中文</a>
+			<button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch light / dark theme" title="Switch light / dark theme">
 				<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
 				<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
 			</button>
@@ -965,39 +49,40 @@
 	</nav>
 
 	<article class="article">
-		<nav class="post-actions" aria-label="相关资源">
-			<a href="https://arxiv.org/abs/2610.25666" target="_blank" rel="noopener">arXiv:2610.25666 (v2)</a>
+		<nav class="post-actions" aria-label="Related resources">
+			<a href="https://arxiv.org/abs/2610.25666v2" target="_blank" rel="noopener">Paper</a>
 			<a href="../../Frechet_Forcing/" target="_blank" rel="noopener">Project &amp; Demo</a>
 			<a href="https://github.com/Zhao-Yian/Frechet_Forcing" target="_blank" rel="noopener">Code</a>
 			<a href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank" rel="noopener">Models</a>
 			<a href="https://zhao-yian.github.io/MiniWorld/" target="_blank" rel="noopener">MiniWorld</a>
 		</nav>
 
-		<h1>Fréchet Forcing：基于分布级监督的长时程流式世界模型后训练</h1>
+		<h1>Fréchet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models</h1>
 		<p class="post-subtitle">
-			Distribution-Level Supervision for Long-Horizon Streaming World Models (arXiv:2610.25666 v2)
+			Teacher-free post-training for long, controllable rollouts from short video clips.
 		</p>
 
 		<div class="post-meta">
-			<span>作者：<strong>Yian Zhao</strong></span>
-			<span>发布日期：2026-12-05</span>
-			<span>主题：World Models &middot; Streaming Video Generation &middot; Distribution-Level Supervision</span>
+			<span>Author: <strong>Yian Zhao</strong></span>
+			<span>Published: December 5, 2026</span>
+			<span>Topics: World Models &middot; Streaming Video Generation &middot; Distribution-Level Supervision</span>
 		</div>
 
 		<details class="toc-card" open>
-			<summary>目录</summary>
+			<summary>Contents</summary>
 			<ul>
-				<li><a href="#abstract">摘要</a></li>
-				<li><a href="#sec-motivation">1. 问题背景：监督真空与现有路线的瓶颈</a></li>
-				<li><a href="#sec-method">2. 方法：从微观回归转向宏观统计监督</a></li>
-				<li><a href="#sec-ins">2.1 指令跟随（Instruction Following）</a></li>
-				<li><a href="#sec-ctx">2.2 上下文保真（Context Fidelity）</a></li>
-				<li><a href="#sec-real">2.3 真实性匹配（Reality Matching）与联合训练</a></li>
-				<li><a href="#sec-experiments">3. 实验结果：MiniWorld 与 LingBot-World 2.0</a></li>
-				<li><a href="#sec-fidelity">3.2 长时程视觉保真度、稳定性与动作可控性</a></li>
-				<li><a href="#sec-demos">3.3 长时程定性视频展示</a></li>
-				<li><a href="#sec-ablations">4. 消融分析与分布漂移演化</a></li>
-				<li><a href="#sec-limitations">5. 局限性与讨论</a></li>
+				<li><a href="#abstract">Abstract</a></li>
+				<li><a href="#sec-motivation">1. The supervision gap</a></li>
+				<li><a href="#sec-method">2. From frame-level regression to distribution-level supervision</a></li>
+				<li><a href="#sec-ins">2.1 Instruction following</a></li>
+				<li><a href="#sec-ctx">2.2 Context fidelity</a></li>
+				<li><a href="#sec-real">2.3 Reality matching and joint training</a></li>
+				<li><a href="#sec-experiments">3. Results on MiniWorld and LingBot-World 2.0</a></li>
+				<li><a href="#sec-quality">3.1 Distribution quality over 4,001 frames</a></li>
+				<li><a href="#sec-fidelity">3.2 Visual fidelity, stability, and action control</a></li>
+				<li><a href="#sec-demos">3.3 Long-horizon video demos</a></li>
+				<li><a href="#sec-ablations">4. Ablations and distribution drift</a></li>
+				<li><a href="#sec-limitations">5. Limitations and discussion</a></li>
 				<li><a href="#sec-references">References &amp; Citation</a></li>
 			</ul>
 		</details>
@@ -1005,116 +90,116 @@
 		<section id="abstract">
 			<blockquote>
 				<p>
-					<strong>摘要。</strong>流式视频世界模型面向开放式自回归生成，但其训练数据始终是有限长度的视频片段。一旦推理展开（rollout）超出训练视野，模型生成的历史上下文便会逐渐偏离训练分布，导致预测误差不断累积，并最终引发场景一致性与指令跟随能力的退化。现有方法要么依赖与未来帧时间对齐的真值回归——这在超出录制视频长度后即陷入“监督真空”；要么依赖外部生成式教师模型进行蒸馏，但外部教师通常缺乏动作控制接口，且自身在长时程展开中同样会发生分布漂移。
+					<strong>Abstract.</strong> Streaming video world models are designed for open-ended autoregressive generation, yet their training data consists of finite clips. Once a rollout exceeds the training horizon, the model conditions on its own predictions. Errors accumulate, the generated history drifts away from the training distribution, and both scene consistency and instruction following deteriorate. Existing methods either regress to time-aligned future frames, leaving a supervision gap beyond the recorded clip, or distill from a generative teacher. External teachers often lack action controls and can themselves drift over long rollouts.
 				</p>
 				<p>
-					本文介绍 <strong>Fréchet Forcing</strong>（<a href="https://arxiv.org/abs/2610.25666" target="_blank" rel="noopener">arXiv:2610.25666 v2</a>），一种无需教师模型、仅使用有限长度短视频片段的分布级后训练框架。该方法不要求与未录制的未来帧逐帧对齐，而是直接优化部署时的多步采样器，通过两项互补的 Fréchet 距离目标——<em>上下文保真</em>（context fidelity）与<em>真实性匹配</em>（reality matching）——约束自由展开的特征分布，并辅以<em>指令跟随</em>（instruction following）目标在含噪/含误差历史上维持动作可控性。在 <strong>MiniWorld (1B)</strong> 与 <strong>LingBot-World 2.0 (1.3B)</strong> 上的实验表明，仅在 381 帧短视频片段上后训练，即可在 4,000 帧以上的展开中维持高保真生成与准确的远端动作响应；在 DROID 上，末端 FVD 从 2,013.3 降至 72.5。
+					We introduce <strong>Fréchet Forcing</strong> (<a href="https://arxiv.org/abs/2610.25666v2" target="_blank" rel="noopener">Paper</a>), a teacher-free, distribution-level post-training framework that uses only short video clips. Instead of matching unrecorded future frames one by one, it optimizes the multi-step sampler used at inference. Two complementary Fréchet-distance objectives, <em>context fidelity</em> and <em>reality matching</em>, constrain feature distributions during free rollouts, while an <em>instruction following</em> loss maintains action control even when the history contains prediction errors. On <strong>MiniWorld (1B)</strong> and <strong>LingBot-World 2.0 (1.3B)</strong>, post-training on 381-frame clips sustains visual fidelity and accurate action responses beyond 4,000 frames. On DROID, FVD in the final window drops from 2,013.3 to 72.5.
 				</p>
 			</blockquote>
 		</section>
 
-		<div class="metric-strip" aria-label="核心实验指标摘要">
+		<div class="metric-strip" aria-label="Key results">
 			<div class="metric-box">
 				<strong>2,013.3 &rarr; 72.5</strong>
-				<span>DROID 末端区间（3k–4k 帧）FVD 下降超 96%（MiniWorld），优于 DMD（166.4）</span>
+				<span>Over 96% lower FVD in DROID's final window (frames 3k–4k) with MiniWorld, compared with 166.4 for DMD</span>
 			</div>
 			<div class="metric-box">
 				<strong>96.9% / 89.3%</strong>
-				<span>Sekai 第 3,581 帧反事实转向方向准确率与旋转增益（MiniWorld / LingBot-World 2.0 均达 96.9%）</span>
+				<span>MiniWorld's turn-direction accuracy and rotation gain at frame 3,581 on Sekai. Both backbones reach 96.9% direction accuracy.</span>
 			</div>
 			<div class="metric-box">
-				<strong>381 &rarr; 4,000+ 帧</strong>
-				<span>仅用 381 帧短视频片段后训练，在两个骨干架构上均稳定超过 10&times; 训练视野</span>
+				<strong>381 &rarr; 4,000+ frames</strong>
+				<span>Stable rollouts on both backbones at more than 10&times; the length of the post-training clips</span>
 			</div>
 		</div>
 
 		<!-- Hero Interactive 3x3 Demo -->
 		<div class="media-showcase">
 			<div class="media-toolbar">
-				<span class="media-toolbar-label">长时程 3&times;3 同步流式展开（单帧真实观测出发）</span>
-				<div class="segmented" role="group" aria-label="切换开篇演示视频">
-					<button class="active" type="button" data-hero-key="droid_4k">DROID &middot; 4,001 帧</button>
-					<button type="button" data-hero-key="sekai_4k">Sekai &middot; 4,001 帧</button>
-					<button type="button" data-hero-key="droid_60s">DROID &middot; 60s (961 帧)</button>
-					<button type="button" data-hero-key="sekai_60s">Sekai &middot; 60s (961 帧)</button>
+				<span class="media-toolbar-label">Synchronized 3&times;3 streaming rollouts from a single real frame</span>
+				<div class="segmented" role="group" aria-label="Select a featured demo">
+					<button class="active" type="button" data-hero-key="droid_4k">DROID &middot; 4,001 frames</button>
+					<button type="button" data-hero-key="sekai_4k">Sekai &middot; 4,001 frames</button>
+					<button type="button" data-hero-key="droid_60s">DROID &middot; 60s (961 frames)</button>
+					<button type="button" data-hero-key="sekai_60s">Sekai &middot; 60s (961 frames)</button>
 				</div>
 			</div>
 			<div class="video-stage">
 				<video id="heroVideo" controls autoplay muted loop playsinline preload="metadata" src="../../Frechet_Forcing/droid_demo/grid_ultra_4001f_set1.mp4"></video>
 			</div>
 			<div class="media-caption">
-				<strong id="heroTitle">DROID 动作条件机械臂操作（4,001 帧）</strong>
-				<span id="heroMeta">9 条独立测试轨迹，从单张初始观测帧出发持续展开约 4.2 分钟（16 fps 回放）</span>
+				<strong id="heroTitle">DROID action-conditioned robot manipulation (4,001 frames)</strong>
+				<span id="heroMeta">9 independent test trajectories, each starting from a single observed frame and running for about 4.2 minutes at 16 fps</span>
 			</div>
 		</div>
 
 		<figure class="paper-figure">
-			<button class="figure-trigger" type="button" data-zoom-src="assets/fig1_teaser.png" data-zoom-title="图 1：仅用短视频监督实现的 4,000 帧场景保真（MiniWorld）与远端指令跟随（LingBot-World 2.0）">
-				<img src="assets/fig1_teaser.png" alt="Figure 1: MiniWorld 在 DROID 上的 4,000 帧场景保真对比，以及 LingBot-World 2.0 在第 3,581 帧执行左右转向指令的对比" loading="lazy">
-				<span class="figure-zoom-hint">点击查看大图</span>
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig1_teaser.png" data-zoom-title="Figure 1: Scene fidelity and late-rollout control with short-clip supervision">
+				<img src="assets/fig1_teaser.png" alt="MiniWorld scene fidelity on DROID at frame 4,000 and LingBot-World 2.0 left and right turn responses at frame 3,581" loading="lazy">
+				<span class="figure-zoom-hint">Click to enlarge</span>
 			</button>
 			<figcaption>
-				<strong>图 1：短视频监督下的长时程生成与控制（论文 Figure 1）。</strong>(a) 长时程场景保真：在 DROID 上给定相同初始观测与动作序列，预训练 <code>MiniWorld</code> 迅速出现严重的高频重复纹理伪影，而 <code>MiniWorld-FF</code> 在第 4,000 帧仍保持桌面布局与物体细节；(b) 长时程指令跟随：在 Sekai 上展开至第 3,581 帧后下达左转或右转指令，基座 <code>LingBot-World 2.0</code> 已退化为无结构雾状噪声并丧失响应，而 <code>LingBot-World 2.0-FF</code> 准确执行了远端转向指令。
+				<strong>Figure 1: Long-horizon generation and control from short-clip supervision.</strong> (a) Scene fidelity: with the same initial observation and actions on DROID, pretrained <code>MiniWorld</code> quickly develops repetitive high-frequency artifacts. <code>MiniWorld-FF</code> preserves the tabletop layout and object details at frame 4,000. (b) Instruction following: by frame 3,581 on Sekai, the base <code>LingBot-World 2.0</code> has degraded into unstructured haze and no longer responds to turns. <code>LingBot-World 2.0-FF</code> still follows left and right turn commands.
 			</figcaption>
 		</figure>
 
 		<!-- Section 1 -->
-		<h2 id="sec-motivation">1. 问题背景：监督真空与现有路线的瓶颈</h2>
+		<h2 id="sec-motivation">1. The supervision gap</h2>
 
 		<p>
-			生成式流式世界模型以自回归方式逐块预测未来观测，每一步都以不断演化的视觉历史和实时动作控制信号为条件 [5, 8, 43]。这一范式使机器人操作仿真与可导航交互环境成为可能，但也面临一个根本矛盾：<strong>部署期望模型支持开放式（open-ended）展开，而训练数据永远只包含有限长度的视频片段。</strong>
+			Streaming world models predict future observations one chunk at a time, conditioned on an evolving visual history and real-time action inputs [5, 8, 43]. This enables robot manipulation simulation and navigable environments, but creates a fundamental mismatch: <strong>deployment calls for open-ended rollouts, while training data only contains finite clips.</strong>
 		</p>
 
 		<p>
-			当推理长度超出训练片段视野时，模型不再看到干净的真值历史，而必须以自身并不完美的预测作为后续条件。微小的单步误差经由自回归上下文重新输入并不断放大，使生成轨迹逐步偏离训练分布。如图 1 所示，这种分布偏移（distribution shift）在长时程上表现为两类典型崩溃：在机械臂操作场景（DROID）中画面退化为高频网格纹理伪影，在可导航场景（Sekai）中画面持续变暗或模糊为无结构雾霭，最终导致模型完全丧失对远端控制指令的响应能力。
+			Beyond the training horizon, the model must rely on its own imperfect predictions as context. Small errors compound as those predictions feed back into the model, pushing the rollout away from the training distribution. Figure 1 illustrates two common failures: robot manipulation videos on DROID develop high-frequency grid artifacts, while navigable scenes on Sekai darken or blur into unstructured haze and stop responding to late control inputs.
 		</p>
 
 		<figure class="paper-figure">
-			<button class="figure-trigger" type="button" data-zoom-src="assets/fig2_paradigm.png" data-zoom-title="图 2：三种长时程监督范式对比（Regression-based vs. Teacher-based vs. Fréchet Forcing）">
-				<img src="assets/fig2_paradigm.png" alt="Figure 2: 基于回归的方法、基于教师的方法与 Fréchet Forcing 的监督机制对比" loading="lazy">
-				<span class="figure-zoom-hint">点击查看大图</span>
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig2_paradigm.png" data-zoom-title="Figure 2: Three supervision strategies for long-horizon rollouts">
+				<img src="assets/fig2_paradigm.png" alt="Comparison of regression-based supervision, teacher-based supervision, and Fréchet Forcing" loading="lazy">
+				<span class="figure-zoom-hint">Click to enlarge</span>
 			</button>
 			<figcaption>
-				<strong>图 2：长时程展开的监督范式对比（论文 Figure 2）。</strong>(a) 基于回归的方法依赖与录制短片段时间对齐的真值目标，超出片段长度后进入无监督区域；(b) 基于教师的方法依赖外部或自拷贝生成教师，前者常缺乏动作接口，后者自身也会发生长时程漂移；(c) Fréchet Forcing 直接用 Fréchet 距离将自由展开的特征统计量对齐到真实数据分布。
+				<strong>Figure 2: Three supervision strategies for long-horizon rollouts.</strong> (a) Regression needs time-aligned ground-truth targets and runs out of supervision beyond the clip. (b) Distillation relies on a generative teacher: external teachers often lack action controls, while a frozen copy of the backbone can itself drift. (c) Fréchet Forcing directly matches the feature statistics of free rollouts to those of real data.
 			</figcaption>
 		</figure>
 
 		<p>
-			如图 2 所示，现有缓解分布偏移的训练路线均存在结构性限制：
+			As Figure 2 illustrates, existing approaches have two structural limitations:
 		</p>
 
 		<ul>
 			<li>
-				<strong>基于逐帧回归的路线（Regression-based）</strong>：如 Resampling Forcing [10]、Stable Video Infinity [19] 与 AR Forcing [38]，在被自身误差污染的历史上继续回归录制好的未来片段；另有 BAgger [26]、LIVE [13] 借助轨迹时间反演恢复起始真值。这类方法的共同瓶颈在于监督目标始终绑定在已录制的短片段（或可逆轨迹）内：一旦自由展开进入未曾录制的远端状态，便落入<em>监督真空（supervision vacuum）</em>，无法获得直接梯度。
+				<strong>Frame-level regression.</strong> Resampling Forcing [10], Stable Video Infinity [19], and AR Forcing [38] learn to predict recorded future frames from histories that contain the model's own errors. BAgger [26] and LIVE [13] use time reversal to recover a ground-truth starting point. In either case, targets remain tied to recorded clips or reversible trajectories. Once a free rollout reaches unrecorded states, it enters a <em>supervision gap</em> with no direct training signal.
 			</li>
 			<li>
-				<strong>基于教师蒸馏的路线（Teacher-based）</strong>：如 Self Forcing [14]、Self-Forcing++ [6]、Rolling Forcing [22]、LongLive [37]、RMD [7] 等 DMD [39, 40] 系列方法，借助冻结教师模型与在线判别器的分数差值指导学生展开。但在动作条件世界模型中，外部通用视频教师往往缺乏动作控制接口，而以世界模型自身作为冻结教师时，教师在长时程状态上的分数同样存在分布漂移，容易引入过曝、过锐或纹理失真（见表 3 与图 4）。
+				<strong>Teacher-based distillation.</strong> Methods in the DMD family [39, 40], including Self Forcing [14], Self-Forcing++ [6], Rolling Forcing [22], LongLive [37], and RMD [7], guide student rollouts using differences between the scores of a frozen teacher and an online critic. General-purpose video teachers often lack an action interface. A frozen copy of the world model has that interface, but its scores can still drift on long-horizon states, yielding overexposure, oversharpening, or distorted textures (Table 3 and Figure 4).
 			</li>
 		</ul>
 
 		<p>
-			我们观察到，抑制长时程分布偏移并不需要与某条未录制的长视频逐帧对齐。只要将监督从<strong>微观逐帧回归</strong>切换至<strong>宏观统计分布监督</strong>，短视频片段本身就足以提供覆盖任意展开长度的有效约束：一段长展开只需准确执行动作指令，同时作为自身初始场景的真实延续保持在真实视频的特征分布流形上。
+			Suppressing long-horizon drift does not require frame-by-frame alignment with an unrecorded video. By shifting from <strong>frame-level regression</strong> to <strong>distribution-level supervision</strong>, short clips can provide a training signal even beyond their recorded horizon. The rollout should follow the requested actions, look like real video, and remain a plausible continuation of its starting scene.
 		</p>
 
 		<!-- Section 2 -->
-		<h2 id="sec-method">2. 方法：从微观回归转向宏观统计监督</h2>
+		<h2 id="sec-method">2. From frame-level regression to distribution-level supervision</h2>
 
 		<p>
-			给定一个动作条件流式生成器 $G_\theta$ 及其部署采样器 $S_\theta$，采样器从初始观测 $o$、动作序列 $a$ 与高斯噪声 $\xi$ 出发，以自回归方式逐块生成潜变量并写入滚动上下文缓存。Fréchet Forcing 在不修改骨干网络架构、条件接口、多步采样调度与滚动 KV cache 的前提下，仅用短真实视频片段 $x$ 对模型进行后训练。
+			Given an action-conditioned streaming generator $G_\theta$ and its deployment sampler $S_\theta$, the sampler starts from an observation $o$, an action sequence $a$, and Gaussian noise $\xi$. It generates latent chunks autoregressively and writes them to a rolling context cache. Fréchet Forcing post-trains on short real clips $x$ without changing the backbone, conditioning interface, multi-step sampling schedule, or rolling KV cache.
 		</p>
 
 		<figure class="paper-figure">
-			<button class="figure-trigger" type="button" data-zoom-src="assets/fig3_overview.png" data-zoom-title="图 3：Fréchet Forcing 框架总览（指令跟随、上下文保真与真实性匹配）">
-				<img src="assets/fig3_overview.png" alt="Figure 3: Fréchet Forcing 的三项互补损失函数结构示意图" loading="lazy">
-				<span class="figure-zoom-hint">点击查看大图</span>
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig3_overview.png" data-zoom-title="Figure 3: Fréchet Forcing overview">
+				<img src="assets/fig3_overview.png" alt="Diagram of the three complementary Fréchet Forcing losses: instruction following, context fidelity, and reality matching" loading="lazy">
+				<span class="figure-zoom-hint">Click to enlarge</span>
 			</button>
 			<figcaption>
-				<strong>图 3：Fréchet Forcing 框架总览（论文 Figure 3）。</strong>左：指令跟随损失 $\mathcal{L}_{\text{ins}}$ 在“重生成前缀 + 真实末端块”的混合历史上监督录制续写；中：上下文保真损失 $\mathcal{L}_{\text{ctx}}$ 将自由展开的潜变量统计量按源片段均值中心化后与中心化的真实残差做 Fréchet 距离匹配；右：真实性匹配损失 $\mathcal{L}_{\text{real}}$ 在冻结的 DINOv2 感知特征空间中对齐生成帧与真实帧分布。
+				<strong>Figure 3: Fréchet Forcing overview.</strong> Left: the instruction-following loss $\mathcal{L}_{\text{ins}}$ supervises a recorded continuation conditioned on a regenerated prefix and a real final chunk. Center: the context-fidelity loss $\mathcal{L}_{\text{ctx}}$ uses Fréchet distance to match source-centered latent statistics from free rollouts to residuals from real clips. Right: the reality-matching loss $\mathcal{L}_{\text{real}}$ aligns generated and real frame distributions in a frozen DINOv2 feature space.
 			</figcaption>
 		</figure>
 
 		<p>
-			如图 3 所示，Fréchet Forcing 联合优化三项互补损失：
+			Fréchet Forcing jointly optimizes three complementary losses:
 		</p>
 
 		<div class="math-block">
@@ -1122,17 +207,17 @@
 		</div>
 
 		<p>
-			默认设置 $\lambda_{\text{ins}} = \lambda_{\text{ctx}} = \lambda_{\text{real}} = 1$（第 4 节表 6 的权重消融验证了三项等权配置在视频质量与动作响应上均达到最优）。
+			By default, $\lambda_{\text{ins}} = \lambda_{\text{ctx}} = \lambda_{\text{real}} = 1$. The weight ablation in Table 6 shows that equal weights give the strongest combination of video quality and action response.
 		</p>
 
-		<h3 id="sec-ins">2.1 指令跟随（Instruction Following, $\mathcal{L}_{\text{ins}}$）</h3>
+		<h3 id="sec-ins">2.1 Instruction following ($\mathcal{L}_{\text{ins}}$)</h3>
 
 		<p>
-			要在长时程展开中保持可控性，模型必须在历史包含自身累积误差的情况下依然准确响应动作指令。若仅在干净真值历史上训练，模型在推理时仍易受暴露偏差影响；反之，若将整个条件历史全部替换为自生成块 [10]，前缀末端的空间微漂移会与录制续写首帧产生几何冲突，迫使模型在每个块边界处重绘场景，从而引入周期性闪烁。
+			To stay controllable during long rollouts, the model must respond accurately even when its history contains accumulated prediction errors. Training only on clean histories leaves it vulnerable to exposure bias. Replacing the whole history with self-generated chunks [10], however, can introduce a geometric mismatch between the end of the generated prefix and the start of the recorded continuation. The model then redraws the scene at chunk boundaries, causing periodic flicker.
 		</p>
 
 		<p>
-			为了将“前缀误差暴露”与“边界几何对齐”解耦，我们构造混合条件历史 $h_c$：给定长度为 $c$ 的真实历史潜变量，先将前 $c - 1$ 块加噪至 $t_a$ 并由部署采样器 $S_\theta$ 在 <code>stop-gradient</code> 下重新去噪，同时<strong>保留最后一个真实块 $x_{c-1}$</strong> 以衔接后续目标：
+			We construct a hybrid history $h_c$ to expose the model to prefix errors while keeping the boundary aligned. Given $c$ real latent chunks, we noise the first $c - 1$ chunks to $t_a$ and re-denoise them using the deployment sampler $S_\theta$ with <code>stop-gradient</code>. We <strong>keep the last real chunk $x_{c-1}$</strong> to align with the continuation target:
 		</p>
 
 		<div class="math-block">
@@ -1140,7 +225,7 @@
 		</div>
 
 		<p>
-			由于 <code>MiniWorld</code> 与 <code>LingBot-World 2.0</code> 均采用流匹配（Flow Matching）[21, 23]，设后续 $W$ 个真实块为 $y = (x_c, \dots, x_{c+W-1})$，其与标准高斯噪声 $\epsilon \sim \mathcal{N}(0, I)$ 的线性插值为 $y_t = (1-t)y + t\epsilon$，模型预测从噪声到数据的速度场 $u_\theta$：
+			Both <code>MiniWorld</code> and <code>LingBot-World 2.0</code> use flow matching [21, 23]. For the next $W$ real chunks $y = (x_c, \dots, x_{c+W-1})$ and standard Gaussian noise $\epsilon \sim \mathcal{N}(0, I)$, the interpolation is $y_t = (1-t)y + t\epsilon$. The model predicts the velocity field $u_\theta$ from noise to data:
 		</p>
 
 		<div class="math-block">
@@ -1148,17 +233,17 @@
 		</div>
 
 		<p>
-			重生成前缀 $\operatorname{sg} S_\theta(x^{t_a}_{&lt;c-1}, a)$ 训练模型从含误差历史中恢复正确的动作响应，而真实的末端块 $x_{c-1}$ 消除了目标接缝处的空间错位，有效抑制块边界周期性闪烁。
+			The regenerated prefix $\operatorname{sg} S_\theta(x^{t_a}_{&lt;c-1}, a)$ teaches the model to follow actions given an imperfect history. Keeping the last chunk $x_{c-1}$ real avoids a geometric mismatch at the boundary, reducing periodic flicker.
 		</p>
 
-		<h3 id="sec-ctx">2.2 上下文保真（Context Fidelity, $\mathcal{L}_{\text{ctx}}$）</h3>
+		<h3 id="sec-ctx">2.2 Context fidelity ($\mathcal{L}_{\text{ctx}}$)</h3>
 
 		<p>
-			录制续写只能在短片段内监督动作，无法约束超出片段的自由展开。同时，若只对自由展开施加无条件的边缘分布匹配，模型可以将某条轨迹漂移至数据集中其他场景的外观而不改变整体边缘分布。
+			Recorded continuations only supervise actions within a short clip. Unconditional distribution matching alone is also insufficient: an individual rollout could drift toward the appearance of another scene in the dataset without changing the overall distribution.
 		</p>
 
 		<p>
-			为此，上下文保真损失在<strong>源片段中心化的潜变量残差</strong>上执行分布匹配。对于潜变量序列，特征映射 $\psi_i$ 拼接相邻两个潜变量的逐通道空间均值与标准差，以同时刻画单帧外观与局部时序相关性。对于第 $b$ 条轨迹，设 $f_{b,i} = \psi_i(z_b)$ 为自由展开带梯度尾部提取的特征，我们用其对应真实源窗口 $x_b$ 的均值 $m_b$ 对其进行中心化：
+			The context-fidelity loss therefore matches distributions of <strong>source-centered latent residuals</strong>. The feature map $\psi_i$ concatenates per-channel spatial means and standard deviations for neighboring latents to capture appearance and short-range temporal correlations. For trajectory $b$, we center features $f_{b,i} = \psi_i(z_b)$ from the differentiable rollout tail with the mean $m_b$ of the corresponding real source window $x_b$:
 		</p>
 
 		<div class="math-block">
@@ -1166,7 +251,7 @@
 		</div>
 
 		<p>
-			随后将跨样本池化后的生成残差 $\tilde{f}_{b,i}$ 与同样按各自窗口均值中心化的真实视频片段残差计算 Fréchet 距离：
+			We pool generated residuals $\tilde{f}_{b,i}$ across examples and measure their Fréchet distance to real-clip residuals, each centered on its own source-window mean:
 		</p>
 
 		<div class="math-block">
@@ -1174,13 +259,13 @@
 		</div>
 
 		<p>
-			关键在于使用<strong>真实源窗口均值 $m_b$</strong>（而非展开自身均值）进行中心化：任何系统性的曝光偏移或场景外观漂移都会被保留在残差 $\tilde{f}_{b,i}$ 中并直接推高均值与协方差距离，从而在不依赖未来真值帧的前提下将自由展开锚定在源场景外观附近。
+			Centering on the <strong>real source-window mean $m_b$</strong>, instead of the rollout's own mean, preserves systematic exposure shifts and changes in scene appearance in the residuals $\tilde{f}_{b,i}$. Those shifts increase the distance between mean and covariance statistics, anchoring the rollout to its source scene without requiring future ground-truth frames.
 		</p>
 
-		<h3 id="sec-real">2.3 真实性匹配（Reality Matching, $\mathcal{L}_{\text{real}}$）与联合后训练</h3>
+		<h3 id="sec-real">2.3 Reality matching ($\mathcal{L}_{\text{real}}$) and joint post-training</h3>
 
 		<p>
-			潜空间的低阶通道统计量能够约束全局色调与亮度，但不足以限制高频空间几何与物体结构：单独优化潜变量矩仍可能诱发重复网格纹理或结构畸变。真实性匹配损失取自由展开带梯度尾部的最后 $D$ 个块 $z_{\text{tail}}$，经冻结的 VAE 解码器还原为 RGB 帧并做时间子采样，送入冻结的 <strong>DINOv2</strong> [24] 编码器 $\phi$ 提取感知特征：
+			Low-order latent-channel statistics can constrain global color and brightness, but not fine geometry or object structure. Matching latent moments alone can still produce repetitive grid textures or distorted shapes. The reality-matching loss decodes the final $D$ chunks $z_{\text{tail}}$ of the differentiable rollout tail using a frozen VAE. We subsample the resulting RGB frames in time and extract perceptual features with a frozen <strong>DINOv2</strong> [24] encoder $\phi$:
 		</p>
 
 		<div class="math-block">
@@ -1188,11 +273,11 @@
 		</div>
 
 		<p>
-			$\mathcal{L}_{\text{real}}$ 计算生成帧特征 $q_i$ 与真实训练帧特征参考群体之间的归一化 Fréchet 距离。梯度经冻结的 DINOv2 与 VAE 解码器回传至生成器，直接惩罚高频纹理崩坏并维持清晰的物体边界与场景几何。
+			$\mathcal{L}_{\text{real}}$ is the normalized Fréchet distance between the generated frame features $q_i$ and a reference population of real training-frame features. Gradients pass through the frozen encoder and decoder to the generator, penalizing texture artifacts and helping preserve object boundaries and scene geometry.
 		</p>
 
 		<p>
-			在联合后训练中，参数共享的两条分支同步运行：条件分支在混合历史上计算 $\mathcal{L}_{\text{ins}}$；自由展开分支使用部署采样器从真实上下文潜变量出发生成轨迹，仅保留最后 $K$ 次采样调用的梯度图，并在该带梯度尾部共享计算 $\mathcal{L}_{\text{ctx}}$ 与 $\mathcal{L}_{\text{real}}$。借鉴 FD-loss [35]，我们采用指数移动平均（EMA）从小批量展开中估计群体一二阶矩，并对两项分布损失进行自归一化：
+			Joint post-training uses two branches with shared parameters. The conditioned branch computes $\mathcal{L}_{\text{ins}}$ on hybrid histories. The free-rollout branch starts from real context latents and runs the deployment sampler, retaining the gradient graph only for its last $K$ calls. Both $\mathcal{L}_{\text{ctx}}$ and $\mathcal{L}_{\text{real}}$ use that differentiable tail. Following FD-loss [35], we use exponential moving averages (EMA) to estimate population first and second moments from minibatches and self-normalize both distribution losses:
 		</p>
 
 		<div class="math-block">
@@ -1200,25 +285,25 @@
 		</div>
 
 		<p>
-			自归一化既保持了 Fréchet 距离的梯度方向，又稳定了不同特征空间与训练阶段间的梯度尺度，使三项损失能够以等权 $(1, 1, 1)$ 稳定协同优化。
+			Self-normalization preserves the Fréchet-distance gradient direction while stabilizing its scale across feature spaces and training stages. This lets us optimize all three losses jointly with equal weights $(1, 1, 1)$.
 		</p>
 
 		<!-- Section 3 -->
-		<h2 id="sec-experiments">3. 实验结果：MiniWorld 与 LingBot-World 2.0</h2>
+		<h2 id="sec-experiments">3. Results on MiniWorld and LingBot-World 2.0</h2>
 
 		<p>
-			我们在两类不同的动作条件流式世界模型骨干上验证 Fréchet Forcing：1B 参数的 <strong>MiniWorld</strong> [43]（预训练于 253 帧片段，评测于 DROID 机械臂操作 [15] 与 Sekai 相机控制探索 [20]）以及 1.3B 参数的 <strong>LingBot-World 2.0</strong> [8]（4 步 causal-fast 配置，评测于 Sekai）。所有模型均仅在 <strong>381 帧</strong>真实短视频片段上进行后训练。
+			We evaluate two action-conditioned streaming backbones: the 1B-parameter <strong>MiniWorld</strong> [43], pretrained on 253-frame clips and evaluated on DROID robot manipulation [15] and Sekai camera-controlled exploration [20]; and the 1.3B-parameter <strong>LingBot-World 2.0</strong> [8], evaluated on Sekai with its four-step causal-fast configuration. All post-training uses real <strong>381-frame</strong> clips.
 		</p>
 
 		<p>
-			在两个骨干上，我们将 Fréchet Forcing 与四类基线进行对照：预训练检查点（<code>Base</code>）、继续流匹配微调（<code>FM</code>）、Resampling Forcing（<code>RF</code> [10]），以及以冻结骨干副本作为教师的分布匹配蒸馏（<code>DMD</code> [14, 39, 40]）。每项设定均在 32 条独立测试轨迹上使用一致的初始观测、动作序列与随机种子展开至第 4,001 帧，按 6 个时间区间（1–253、253–509、509–1k、1k–1.8k、1.8k–3k、3k–4k 帧）评估 CLIP-FD [27]、FVD [30]、DROID 回放 PSNR、DOVER [33]、相对亮度、清晰度、块边界闪烁，以及基于 VGGT [32] 的相机偏航角相关性与第 3,581 帧反事实转向指标。
+			We compare with four baselines: the pretrained checkpoint (<code>Base</code>), continued flow-matching fine-tuning (<code>FM</code>), Resampling Forcing (<code>RF</code> [10]), and distribution matching distillation with a frozen copy of the backbone as teacher (<code>DMD</code> [14, 39, 40]). Each setting runs 32 independent test trajectories to frame 4,001 with matched initial observations, action sequences, and seeds. Evaluation covers six windows (1–253, 253–509, 509–1k, 1k–1.8k, 1.8k–3k, and 3k–4k frames) and measures CLIP-FD [27], FVD [30], DROID replay PSNR, DOVER [33], relative brightness, sharpness, chunk-boundary flicker, and VGGT-based [32] yaw correlation and counterfactual turn response at frame 3,581.
 		</p>
 
-		<h3 id="sec-quality">3.1 4,001 帧长时程分布质量</h3>
+		<h3 id="sec-quality">3.1 Distribution quality over 4,001 frames</h3>
 
 		<div class="table-card">
 			<div class="table-header">
-				<span>表 1：DROID 长时程分布质量（MiniWorld，32 条测试轨迹展开至第 4,001 帧）</span>
+				<span>Table 1: DROID distribution quality (MiniWorld, 32 test trajectories through frame 4,001)</span>
 				<span>Paper Table 1</span>
 			</div>
 			<div class="table-scroll">
@@ -1277,8 +362,8 @@
 
 		<div class="table-card">
 			<div class="table-header">
-				<span>表 2：Sekai 长时程分布质量（MiniWorld 与 LingBot-World 2.0，32 条测试轨迹至第 4,001 帧）</span>
-				<div class="segmented" role="tablist" aria-label="切换 Sekai 骨干网络表格">
+				<span>Table 2: Sekai distribution quality (both backbones, 32 test trajectories through frame 4,001)</span>
+				<div class="segmented" role="tablist" aria-label="Select a backbone for the Sekai results">
 					<button class="active" type="button" role="tab" data-t2-tab="mw">MiniWorld (1B)</button>
 					<button type="button" role="tab" data-t2-tab="lb">LingBot-World 2.0 (1.3B)</button>
 				</div>
@@ -1372,28 +457,28 @@
 		</div>
 
 		<p>
-			表 1 与表 2 的对比清晰地体现了分布级监督的优势。在 DROID 上，Fréchet Forcing 在全部 6 个时间区间均取得最低 CLIP-FD 与 FVD，末端 FVD 为 <strong>72.5</strong>，比 <code>FM</code>（1,977.0）与 <code>RF</code>（1,255.0）降低超过 94%，不足 <code>DMD</code>（166.4）的一半。在 Sekai 上，<code>MiniWorld</code> 末端 CLIP-FD 与 FVD 分别降至 232.2 与 485.0（优于 DMD 的 309.3 与 653.0）；在本身更强的 <code>LingBot-World 2.0</code> 上，<code>FM</code>、<code>RF</code> 与 <code>DMD</code> 均使末端 FVD 相对基座（388.8）恶化至 501–561，而 Fréchet Forcing 在全部 6 个区间均取得最低 FVD（末端降至 <strong>351.2</strong>）并在 5 个区间取得最低 CLIP-FD。
+			On DROID, Fréchet Forcing achieves the lowest CLIP-FD and FVD in all six windows. Its final FVD of <strong>72.5</strong> is more than 94% lower than <code>FM</code> (1,977.0) and <code>RF</code> (1,255.0), and less than half that of <code>DMD</code> (166.4). On Sekai, <code>MiniWorld</code> ends at 232.2 CLIP-FD and 485.0 FVD, compared with 309.3 and 653.0 for DMD. On the stronger <code>LingBot-World 2.0</code>, <code>FM</code>, <code>RF</code>, and <code>DMD</code> all worsen final FVD from the base model's 388.8 to roughly 501–562. Fréchet Forcing records the lowest FVD in all six windows, ending at <strong>351.2</strong>, and the lowest CLIP-FD in five.
 		</p>
 
 		<figure class="paper-figure">
-			<button class="figure-trigger" type="button" data-zoom-src="assets/fig4_qualitative.png" data-zoom-title="图 4：Base、FM、RF、DMD 与 Fréchet Forcing 在两个骨干上的长时程定性对比">
-				<img src="assets/fig4_qualitative.png" alt="Figure 4: MiniWorld 在 DROID 与 LingBot-World 2.0 在 Sekai 上与 Base、FM、RF、DMD 的定性对比" loading="lazy">
-				<span class="figure-zoom-hint">点击查看大图</span>
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig4_qualitative.png" data-zoom-title="Figure 4: Qualitative comparison of long-horizon rollouts across backbones and baselines">
+				<img src="assets/fig4_qualitative.png" alt="Qualitative comparisons with Base, FM, RF, and DMD for MiniWorld on DROID and LingBot-World 2.0 on Sekai" loading="lazy">
+				<span class="figure-zoom-hint">Click to enlarge</span>
 			</button>
 			<figcaption>
-				<strong>图 4：跨基线与跨骨干的长时程定性对比（论文 Figure 4）。</strong>(a) DROID 上的 MiniWorld：Base、FM 与 RF 均出现严重的周期网格伪影，DMD 虽保留大致布局但细节模糊，Fréchet Forcing 在第 4,000 帧仍保持桌面物体与背景清晰；(b) Sekai 上的 LingBot-World 2.0：FM 与 RF 出现结构模糊与重复纹理，DMD 产生过度锐化与色偏伪影，Fréchet Forcing 保持自然的地形轮廓与建筑细节。
+				<strong>Figure 4: Long-horizon rollouts across backbones and baselines.</strong> (a) MiniWorld on DROID: Base, FM, and RF develop severe periodic grid artifacts. DMD preserves the layout but blurs details. Fréchet Forcing keeps tabletop objects and the background clear at frame 4,000. (b) LingBot-World 2.0 on Sekai: FM and RF blur structures and repeat textures, while DMD oversharpens and shifts colors. Fréchet Forcing preserves terrain contours and building details.
 			</figcaption>
 		</figure>
 
-		<h3 id="sec-fidelity">3.2 视觉保真度、外观稳定性与长时程动作可控性</h3>
+		<h3 id="sec-fidelity">3.2 Visual fidelity, appearance stability, and long-horizon action control</h3>
 
 		<p>
-			在 DROID 正反回放测试中，Fréchet Forcing 取得了 <strong>21.4 dB</strong> 的回放 PSNR（对照 <code>RF</code> 为 10.8 dB、<code>FM</code> 为 10.8 dB、<code>Base</code> 为 8.9 dB），同时 DOVER 感知质量得分为 0.235（接近真实视频参考值）。表 3 与表 4 进一步汇报了 Sekai 上两个骨干在末端区间的外观稳定性以及长时程动作跟随结果：
+			In the DROID forward-and-reverse replay test, Fréchet Forcing achieves <strong>21.4 dB</strong> replay PSNR, compared with 10.8 dB for both <code>RF</code> and <code>FM</code> and 8.9 dB for <code>Base</code>. Its DOVER score is 0.235, close to the real-video reference. Tables 3 and 4 report late-rollout appearance stability and action following on Sekai for both backbones.
 		</p>
 
 		<div class="table-card">
 			<div class="table-header">
-				<span>表 3：Sekai 末端区间（2,997–4,001 帧）视觉保真度与外观稳定性</span>
+				<span>Table 3: Visual fidelity and appearance stability on Sekai (frames 2,997–4,001)</span>
 				<span>Paper Table 3</span>
 			</div>
 			<div class="table-scroll">
@@ -1439,13 +524,13 @@
 				</table>
 			</div>
 			<div class="table-note">
-				Brightness 与 Sharpness 均以真实视频为 1.00 归一化，真实视频的块边界闪烁参考值为 1.01。
+				Brightness and sharpness are normalized to 1.00 for real video. The real-video reference for chunk-boundary flicker is 1.01.
 			</div>
 		</div>
 
 		<div class="table-card">
 			<div class="table-header">
-				<span>表 4：Sekai 长时程指令跟随评测（连续偏航角追踪与第 3,581 帧反事实转向）</span>
+				<span>Table 4: Long-horizon instruction following on Sekai (continuous yaw tracking and counterfactual turning at frame 3,581)</span>
 				<span>Paper Table 4</span>
 			</div>
 			<div class="table-scroll">
@@ -1491,39 +576,39 @@
 				</table>
 			</div>
 			<div class="table-note">
-				连续追踪指标 Yaw $r$ 计算自录制轨迹第 1,021–1,789 帧；反事实转向在长展开第 3,581 帧处分叉下达左右转弯指令，统计转向方向准确率（Dir.%）与有符号旋转增益（Gain%，占指令转角的百分比）。
+				Yaw $r$ measures continuous tracking on frames 1,021–1,789 of a recorded trajectory. The counterfactual test branches at frame 3,581 with separate left and right turn commands. It measures direction accuracy (Dir.%) and signed rotation gain (Gain%, as a percentage of the requested angle).
 			</div>
 		</div>
 
 		<p>
-			表 3 揭示了不同方法的典型外观失效模式：在 <code>MiniWorld</code> 上，<code>Base</code> 与 <code>RF</code> 严重变暗（亮度 0.36 / 0.33），<code>DMD</code> 则显著过曝（2.77）并过锐（5.77），DOVER 跌至 0.095；Fréchet Forcing 维持亮度 0.83、最低闪烁 0.99 与 0.205 的 DOVER 得分。在 <code>LingBot-World 2.0</code> 上，Fréchet Forcing 同样避免了 <code>FM</code>/<code>RF</code> 的模糊（清晰度 0.57–0.63）与 <code>DMD</code> 的过锐（1.93），取得 1.01 的亮度比与 0.287 的最高 DOVER 分数。表 4 进一步证实，即使在第 3,581 帧下达新转向指令，Fréchet Forcing 在两个骨干上均达到 <strong>96.9%</strong> 的方向准确率，旋转增益分别达 <strong>89.3%</strong> 与 <strong>79.2%</strong>，高于 DMD 的 83.0% 与 59.8%。
+			Table 3 highlights distinct failure modes. On <code>MiniWorld</code>, <code>Base</code> and <code>RF</code> darken severely (brightness 0.36 and 0.33), while <code>DMD</code> overexposes and oversharpens (2.77 and 5.77), with a DOVER score of 0.095. Fréchet Forcing maintains brightness at 0.83, achieves the lowest flicker at 0.99, and scores 0.205 on DOVER. On <code>LingBot-World 2.0</code>, it avoids the blur of <code>FM</code> and <code>RF</code> (sharpness 0.57–0.63) and the oversharpening of <code>DMD</code> (1.93), reaching a brightness ratio of 1.01 and the highest DOVER score of 0.287. Table 4 shows that at frame 3,581, both backbones reach <strong>96.9%</strong> turn-direction accuracy. Rotation gains are <strong>89.3%</strong> and <strong>79.2%</strong>, versus 83.0% and 59.8% with DMD.
 		</p>
 
-		<h3 id="sec-demos">3.3 长时程定性视频展示</h3>
+		<h3 id="sec-demos">3.3 Long-horizon video demos</h3>
 
 		<p>
-			下面嵌入了 DROID 与 Sekai 在 4,001 帧与 60 秒（961 帧）设定下的长时程流式展开视频。可按数据域与展开长度切换，悬停预览单条轨迹，点击打开大图播放器（支持键盘左右键翻页），或切换至 3&times;3 同步网格视图。
+			Explore DROID and Sekai rollouts at 4,001 frames or 60 seconds (961 frames). Hover to preview a trajectory, click to open the larger player, and use the arrow keys to move between clips. You can also switch to synchronized 3&times;3 grids.
 		</p>
 
 		<div class="media-showcase" id="demoGallery">
 			<div class="gallery-controls">
-				<div class="segmented" role="tablist" aria-label="选择展示域与长度">
-					<button class="active" type="button" role="tab" data-gal-filter="droid_4k">DROID &middot; 4,001 帧</button>
-					<button type="button" role="tab" data-gal-filter="droid_60s">DROID &middot; 60s (961 帧)</button>
-					<button type="button" role="tab" data-gal-filter="sekai_4k">Sekai &middot; 4,001 帧</button>
-					<button type="button" role="tab" data-gal-filter="sekai_60s">Sekai &middot; 60s (961 帧)</button>
+				<div class="segmented" role="tablist" aria-label="Select a dataset and rollout length">
+					<button class="active" type="button" role="tab" data-gal-filter="droid_4k">DROID &middot; 4,001 frames</button>
+					<button type="button" role="tab" data-gal-filter="droid_60s">DROID &middot; 60s (961 frames)</button>
+					<button type="button" role="tab" data-gal-filter="sekai_4k">Sekai &middot; 4,001 frames</button>
+					<button type="button" role="tab" data-gal-filter="sekai_60s">Sekai &middot; 60s (961 frames)</button>
 				</div>
-				<div class="segmented" role="group" aria-label="切换单条或网格视图">
-					<button class="active" type="button" data-gal-view="clips">单条轨迹</button>
-					<button type="button" data-gal-view="grids">3&times;3 网格视频</button>
+				<div class="segmented" role="group" aria-label="Switch between individual clips and video grids">
+					<button class="active" type="button" data-gal-view="clips">Individual clips</button>
+					<button type="button" data-gal-view="grids">3&times;3 video grids</button>
 				</div>
 			</div>
 
 			<div id="galClipsWrap">
 				<div class="clip-grid" id="galClipGrid"></div>
 				<div class="gallery-footer">
-					<button class="tab-btn" type="button" id="galLoadMore">展开更多样本</button>
-					<span>当前显示 <strong id="galCount">6</strong> / <strong id="galTotal">12</strong> 条 &middot; 悬停预览，点击放大播放</span>
+					<button class="tab-btn" type="button" id="galLoadMore">Show more clips</button>
+					<span>Showing <strong id="galCount">6</strong> of <strong id="galTotal">12</strong> clips &middot; Hover to preview, click to play</span>
 				</div>
 			</div>
 
@@ -1533,25 +618,25 @@
 		</div>
 
 		<!-- Section 4 -->
-		<h2 id="sec-ablations">4. 消融分析与分布漂移演化</h2>
+		<h2 id="sec-ablations">4. Ablations and distribution drift</h2>
 
 		<p>
-			为了验证三项损失各自的作用以及平衡权重的重要性，论文分别在 DROID 上做了逐项移除消融（表 5），并在 Sekai 上做了损失权重敏感性分析（表 6），同时可视化了经验展开分布 $p_t$ 随展开步数 $t$ 相对真实数据分布 $p_{\text{data}}$ 的漂移轨迹（图 5）。
+			To isolate the role of each loss and test the importance of balanced weights, we remove one loss at a time on DROID (Table 5) and vary the weights on Sekai (Table 6). Figure 5 visualizes how the empirical rollout distribution $p_t$ diverges from the real-data distribution $p_{\text{data}}$ over rollout steps $t$.
 		</p>
 
 		<figure class="paper-figure">
-			<button class="figure-trigger" type="button" data-zoom-src="assets/fig5_drift.png" data-zoom-title="图 5：不同监督范式下经验展开分布 p_t 随时间步 t 相对真实数据分布 p_data 的演化">
-				<img src="assets/fig5_drift.png" alt="Figure 5: Base/FM、DMD 与 Fréchet Forcing 下展开分布随时间步的漂移对比" loading="lazy">
-				<span class="figure-zoom-hint">点击查看大图</span>
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig5_drift.png" data-zoom-title="Figure 5: How rollout distributions drift from real data over time">
+				<img src="assets/fig5_drift.png" alt="Distribution drift over rollout steps for Base and FM, DMD, and Fréchet Forcing" loading="lazy">
+				<span class="figure-zoom-hint">Click to enlarge</span>
 			</button>
 			<figcaption>
-				<strong>图 5：真实数据统计监督对长时程分布漂移的约束（论文 Figure 5）。</strong>对比随时间步 $t$ 演化的经验展开分布 $p_t$ 与真实数据分布 $p_{\text{data}}$：(a) 基于回归的方法（Base/FM）随步数增加持续偏离真实分布；(b) DMD 即使引入教师分数监督，仍受限于教师自身分布偏移而发生漂移；(c) Fréchet Forcing 通过直接对齐真实数据统计量将长时程分布约束在 $p_{\text{data}}$ 附近。
+				<strong>Figure 5: Real-data statistics constrain long-horizon drift.</strong> The empirical rollout distribution $p_t$ evolves over steps $t$ relative to the real-data distribution $p_{\text{data}}$. (a) Regression-based methods (Base and FM) diverge as the rollout gets longer. (b) DMD still drifts because the teacher itself drifts. (c) Fréchet Forcing directly matches real-data statistics, keeping the rollout distribution close to $p_{\text{data}}$.
 			</figcaption>
 		</figure>
 
 		<div class="table-card">
 			<div class="table-header">
-				<span>表 5：损失组件消融（MiniWorld on DROID，第 2,997–4,001 帧）</span>
+				<span>Table 5: Loss component ablation (MiniWorld on DROID, frames 2,997–4,001)</span>
 				<span>Paper Table 5</span>
 			</div>
 			<div class="table-scroll">
@@ -1579,12 +664,12 @@
 		</div>
 
 		<p>
-			表 5 显示，移除三项损失中的任意一项都会带来明显退化：去掉 $\mathcal{L}_{\text{real}}$ 使末端 FVD 从 72.5 恶化至 202.7、清晰度偏离至 1.32；去掉 $\mathcal{L}_{\text{ctx}}$ 使末端 CLIP-FD 从 43.0 升至 80.4、FVD 升至 130.0；去掉 $\mathcal{L}_{\text{ins}}$ 则削弱回放保真度与块边界连续性（PSNR 降至 20.3 dB、闪烁升至 1.20）。
+			Removing any of the three losses hurts performance (Table 5). Without $\mathcal{L}_{\text{real}}$, final FVD rises from 72.5 to 202.7, and sharpness increases to 1.32. Without $\mathcal{L}_{\text{ctx}}$, final CLIP-FD rises from 43.0 to 80.4 and FVD to 130.0. Without $\mathcal{L}_{\text{ins}}$, replay PSNR drops to 20.3 dB and chunk-boundary flicker rises to 1.20.
 		</p>
 
 		<div class="table-card">
 			<div class="table-header">
-				<span>表 6：损失权重消融（MiniWorld on Sekai，视频质量统计自第 2,997–4,001 帧）</span>
+				<span>Table 6: Loss weight ablation (MiniWorld on Sekai; video quality measured on frames 2,997–4,001)</span>
 				<span>Paper Table 6</span>
 			</div>
 			<div class="table-scroll">
@@ -1618,14 +703,14 @@
 		</div>
 
 		<p>
-			表 6 表明，将三项权重均设为 1 时整体表现最为均衡：一旦将任意单项权重调整至 0.5 或 2，末端 FVD 便会从 485.0 升至至少 638.5，闪烁显著加剧，且第 3,581 帧的转向增益由 89.3% 大幅下滑至 13.5%–43.4%。这说明动作控制、场景外观锚定与感知结构真实性三者之间存在紧密耦合，借助自归一化使三项保持同量级平衡是联合后训练稳定收敛的关键。
+			Equal weights give the best overall result in Table 6. Changing any one weight to 0.5 or 2 raises final FVD from 485.0 to at least 638.5, increases flicker, and drops rotation gain at frame 3,581 from 89.3% to 13.5%–43.4%. This suggests that action control, source-scene fidelity, and realistic structure depend on one another, and that self-normalization helps keep their gradients balanced during joint post-training.
 		</p>
 
 		<!-- Section 5 -->
-		<h2 id="sec-limitations">5. 局限性与讨论</h2>
+		<h2 id="sec-limitations">5. Limitations and discussion</h2>
 
 		<p>
-			Fréchet Forcing 有效抑制了长时程分布漂移与曝光崩溃，但极端展开长度下的视觉保真度仍然受制于底层骨干模型自身的表征容量与局部细节建模能力。由于统计监督本身与具体网络架构解耦（model-agnostic），将这一后训练框架接入更强的视频基座模型，并结合更细粒度的空间感知特征或显式几何/记忆约束，是进一步消除局部伪影并拓展长程空间一致性的自然方向。
+			Fréchet Forcing reduces long-horizon distribution drift and exposure failures, but visual fidelity at extreme rollout lengths still depends on the backbone's capacity and ability to model local detail. Since the distributional objectives do not depend on a particular architecture, stronger backbones, finer-grained perceptual features, or explicit geometry and memory constraints could help reduce local artifacts and improve long-range spatial consistency.
 		</p>
 
 		<!-- References & Citation -->
@@ -1664,15 +749,15 @@
 			<pre><code id="bibtexCode">@article{hou2026frechetforcing,
   title   = {Fr{\'e}chet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models},
   author  = {Hou, Xuehan and Zhao, Yian and Yan, Yu and Guo, Hongcan and Zhao, Xiaoyan and Liu, Chang and Zhang, Jian and Chen, Jie},
-  journal = {arXiv preprint arXiv:2610.25666},
+  journal = {arXiv preprint},
   year    = {2026}
 }</code></pre>
 		</div>
 
 		<footer class="article-footer">
-			<span>Written by Yian Zhao &middot; <a href="../">&larr; 返回博客列表</a></span>
+			<span>Written by Yian Zhao &middot; <a href="../">&larr; Back to Blog</a></span>
 			<span>
-				<a href="https://arxiv.org/abs/2610.25666" target="_blank" rel="noopener">arXiv:2610.25666</a> &middot;
+				<a href="https://arxiv.org/abs/2610.25666v2" target="_blank" rel="noopener">Paper</a> &middot;
 				<a href="../../Frechet_Forcing/" target="_blank" rel="noopener">Project Page</a> &middot;
 				<a href="https://github.com/Zhao-Yian/Frechet_Forcing" target="_blank" rel="noopener">GitHub</a> &middot;
 				<a href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank" rel="noopener">Hugging Face</a>
@@ -1682,10 +767,10 @@
 </div>
 
 <!-- Image Zoom Modal -->
-<dialog class="lightbox" id="imageModal" aria-label="论文插图放大查看">
+<dialog class="lightbox" id="imageModal" aria-label="Enlarged paper figure">
 	<div class="lightbox-bar">
 		<div class="lightbox-title" id="imageModalTitle"></div>
-		<button class="lightbox-btn" type="button" id="imageModalClose">关闭</button>
+		<button class="lightbox-btn" type="button" id="imageModalClose">Close</button>
 	</div>
 	<div class="lightbox-body">
 		<img id="imageModalImg" src="" alt="">
@@ -1693,16 +778,16 @@
 </dialog>
 
 <!-- Video Modal -->
-<dialog class="lightbox" id="videoModal" aria-label="视频展开详情">
+<dialog class="lightbox" id="videoModal" aria-label="Rollout video player">
 	<div class="lightbox-bar">
 		<div>
 			<span class="lightbox-sub" id="videoModalSub"></span>
 			<div class="lightbox-title" id="videoModalTitle"></div>
 		</div>
 		<div class="lightbox-actions">
-			<button class="lightbox-btn" type="button" id="videoModalPrev">&larr; 上一条</button>
-			<button class="lightbox-btn" type="button" id="videoModalNext">下一条 &rarr;</button>
-			<button class="lightbox-btn" type="button" id="videoModalClose">关闭</button>
+			<button class="lightbox-btn" type="button" id="videoModalPrev">&larr; Previous</button>
+			<button class="lightbox-btn" type="button" id="videoModalNext">Next &rarr;</button>
+			<button class="lightbox-btn" type="button" id="videoModalClose">Close</button>
 		</div>
 	</div>
 	<div class="lightbox-body">
@@ -1710,304 +795,6 @@
 	</div>
 </dialog>
 
-<script>
-(function() {
-	var BASE = '../../Frechet_Forcing/';
-
-	// 1. Theme toggle
-	var themeBtn = document.getElementById('themeToggle');
-	if (themeBtn) {
-		themeBtn.addEventListener('click', function() {
-			var current = document.documentElement.getAttribute('data-theme') || 'dark';
-			var next = current === 'dark' ? 'light' : 'dark';
-			document.documentElement.setAttribute('data-theme', next);
-			try { localStorage.setItem('yian-theme', next); } catch (e) {}
-		});
-	}
-
-	// 2. Hero 3x3 switcher
-	var HERO_DEMOS = {
-		droid_4k: {
-			src: BASE + 'droid_demo/grid_ultra_4001f_set1.mp4',
-			title: 'DROID 动作条件机械臂操作（4,001 帧）',
-			meta: '9 条独立测试轨迹，从单张初始观测帧出发持续展开约 4.2 分钟（16 fps 回放）'
-		},
-		sekai_4k: {
-			src: BASE + 'camera_demo/grid_full_4001f.mp4',
-			title: 'Sekai 相机控制 3D 场景探索（4,001 帧）',
-			meta: '9 个独立测试场景，从单张初始观测帧出发持续展开约 4.2 分钟（16 fps 回放）'
-		},
-		droid_60s: {
-			src: BASE + 'droid_demo/grid_60s_set1.mp4',
-			title: 'DROID 动作条件机械臂操作（60s / 961 帧）',
-			meta: '9 条不同桌面操作任务的 60 秒流式展开'
-		},
-		sekai_60s: {
-			src: BASE + 'camera_demo/grid_60s_set1.mp4',
-			title: 'Sekai 相机控制 3D 场景探索（60s / 961 帧）',
-			meta: '9 个不同 3D 场景的 60 秒流式展开'
-		}
-	};
-
-	var heroVideo = document.getElementById('heroVideo');
-	var heroTitle = document.getElementById('heroTitle');
-	var heroMeta = document.getElementById('heroMeta');
-	document.querySelectorAll('[data-hero-key]').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			if (btn.classList.contains('active')) return;
-			var item = HERO_DEMOS[btn.dataset.heroKey];
-			document.querySelectorAll('[data-hero-key]').forEach(function(b) {
-				b.classList.toggle('active', b === btn);
-			});
-			heroVideo.src = item.src;
-			heroTitle.textContent = item.title;
-			heroMeta.textContent = item.meta;
-			heroVideo.play().catch(function() {});
-		});
-	});
-
-	// 3. Table 2 backbone tabs
-	document.querySelectorAll('[data-t2-tab]').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			var target = btn.dataset.t2Tab;
-			document.querySelectorAll('[data-t2-tab]').forEach(function(b) {
-				b.classList.toggle('active', b === btn);
-			});
-			document.querySelectorAll('[data-t2-pane]').forEach(function(pane) {
-				pane.hidden = pane.dataset.t2Pane !== target;
-			});
-		});
-	});
-
-	// 4. Interactive demo gallery
-	var CLIPS = {
-		droid_4k: [
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set1/cell_00_ep55006.mp4', id: 'Episode 55006', horizon: '4,001 帧', task: 'Remove the blue marker from the red mug' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set1/cell_01_ep55121.mp4', id: 'Episode 55121', horizon: '4,001 帧', task: 'Put the white container in the sink' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set1/cell_02_ep55355.mp4', id: 'Episode 55355', horizon: '4,001 帧', task: 'Take the silver lid from the table and put it on the silver container' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set1/cell_03_ep56057.mp4', id: 'Episode 56057', horizon: '4,001 帧', task: 'Put the marker inside the blue cup' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set1/cell_07_ep57482.mp4', id: 'Episode 57482', horizon: '4,001 帧', task: 'Remove the teacup from the blue bowl and place it on the counter' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set1/cell_08_ep57090.mp4', id: 'Episode 57090', horizon: '4,001 帧', task: 'Pick up the green, orange, and navy blue square blocks and stack them' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set2/cell_01_ep55227.mp4', id: 'Episode 55227', horizon: '4,001 帧', task: 'Put the green sponge on the white sponge then place both in the clear container' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set2/cell_03_ep56122.mp4', id: 'Episode 56122', horizon: '4,001 帧', task: 'Pick up a slice of bread from the glass bowl and put it in the toaster' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set2/cell_04_ep55432.mp4', id: 'Episode 55432', horizon: '4,001 帧', task: 'Pick up the silver object from the bottom of the coffee machine and put it on top' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set2/cell_05_ep56958.mp4', id: 'Episode 56958', horizon: '4,001 帧', task: 'Unstack the bowls' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set2/cell_06_ep57279.mp4', id: 'Episode 57279', horizon: '4,001 帧', task: 'Put the Fanta can inside the left part of the sink' },
-			{ src: BASE + 'droid_demo/clips/grid_ultra_4001f_set2/cell_08_ep56458.mp4', id: 'Episode 56458', horizon: '4,001 帧', task: 'Place the tongs inside the cup' }
-		],
-		droid_60s: [
-			{ src: BASE + 'droid_demo/clips/grid_60s_set1/cell_00_ep55105.mp4', id: 'Episode 55105', horizon: '961 帧 · 60s', task: 'Move the silver object to the left side of the first shelf' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set1/cell_01_ep56382.mp4', id: 'Episode 56382', horizon: '961 帧 · 60s', task: 'Pick up the green and yellow blocks and stack them on the left' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set1/cell_02_ep57196.mp4', id: 'Episode 57196', horizon: '961 帧 · 60s', task: 'Move the black chess piece forwards on the chess board' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set1/cell_05_ep56190.mp4', id: 'Episode 56190', horizon: '961 帧 · 60s', task: 'Put the bird plush toy in the light green bowl' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set1/cell_06_ep55667.mp4', id: 'Episode 55667', horizon: '961 帧 · 60s', task: 'Place the pink cup on the dish rack' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set1/cell_08_ep55334.mp4', id: 'Episode 55334', horizon: '961 帧 · 60s', task: 'Move the blue cup backwards then place the green marker in the cup' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set2/cell_01_ep56218.mp4', id: 'Episode 56218', horizon: '961 帧 · 60s', task: 'Remove the screwdriver from the rack into the cup, then put the book in the box' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set2/cell_04_ep55456.mp4', id: 'Episode 55456', horizon: '961 帧 · 60s', task: 'Remove the glass lid from the pot and move the pot to the stove plate' },
-			{ src: BASE + 'droid_demo/clips/grid_60s_set2/cell_06_ep57369.mp4', id: 'Episode 57369', horizon: '961 帧 · 60s', task: 'Pick up the pen from the table and put it in the blue cup' }
-		],
-		sekai_4k: [
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_00_00800200001_0025919_0027719.mp4', id: 'Scene 01', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00800200001_0025919' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_01_00400200002_0022866_0024666.mp4', id: 'Scene 02', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00400200002_0022866' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_02_00800200002_0010319_0012119.mp4', id: 'Scene 03', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00800200002_0010319' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_03_00400100001_0010050_0011850.mp4', id: 'Scene 04', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00400100001_0010050' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_04_00800200001_0042119_0043919.mp4', id: 'Scene 05', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00800200001_0042119' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_05_00900200001_0022650_0024450.mp4', id: 'Scene 06', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00900200001_0022650' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_06_00500100002_0011850_0013650.mp4', id: 'Scene 07', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00500100002_0011850' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_07_00800200002_0017519_0019319.mp4', id: 'Scene 08', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00800200002_0017519' },
-			{ src: BASE + 'camera_demo/clips/grid_full_7min/cell_08_00800200003_0019058_0020858.mp4', id: 'Scene 09', horizon: '4,001 帧', task: 'Camera-controlled 3D exploration · 00800200003_0019058' }
-		],
-		sekai_60s: [
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_00_00100300002_0009435_0011235.mp4', id: 'Scene 01', horizon: '961 帧 · 60s', task: 'Coastal beach & red rock formations' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_01_00200200003_0018203_0020003.mp4', id: 'Scene 02', horizon: '961 帧 · 60s', task: 'Misty highland meadow exploration' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_02_00500100003_0001050_0002850.mp4', id: 'Scene 03', horizon: '961 帧 · 60s', task: 'Snowy alpine lake & mountain peaks' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_03_00300200003_0015450_0017250.mp4', id: 'Scene 04', horizon: '961 帧 · 60s', task: 'Forest pathway with torii gates' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_04_00700200003_0048481_0050281.mp4', id: 'Scene 05', horizon: '961 帧 · 60s', task: 'Twilight rugged coastline & cliffs' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_05_00100100003_0005582_0007382.mp4', id: 'Scene 06', horizon: '961 帧 · 60s', task: 'Tropical palm shoreline overlook' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_06_00600200001_0033450_0035250.mp4', id: 'Scene 07', horizon: '961 帧 · 60s', task: 'Glacial valley & snow-dusted ridges' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_07_00400200002_0049877_0051677.mp4', id: 'Scene 08', horizon: '961 帧 · 60s', task: 'Volcanic craggy hills under overcast sky' },
-			{ src: BASE + 'camera_demo/clips/grid_60s_set1/cell_08_00100100003_0038287_0040087.mp4', id: 'Scene 09', horizon: '961 帧 · 60s', task: 'Rocky coastal cliff & open ocean' }
-		]
-	};
-
-	var GRIDS = {
-		droid_4k: [
-			{ src: BASE + 'droid_demo/grid_ultra_4001f_set1.mp4', title: 'DROID 4,001 帧展开 · Set 1', meta: '9 条轨迹 · 250s @ 16 fps' },
-			{ src: BASE + 'droid_demo/grid_ultra_4001f_set2.mp4', title: 'DROID 4,001 帧展开 · Set 2', meta: '9 条轨迹 · 250s @ 16 fps' }
-		],
-		droid_60s: [
-			{ src: BASE + 'droid_demo/grid_60s_set1.mp4', title: 'DROID 60s (961 帧) 展开 · Set 1', meta: '9 条轨迹 · 60s @ 16 fps' },
-			{ src: BASE + 'droid_demo/grid_60s_set2.mp4', title: 'DROID 60s (961 帧) 展开 · Set 2', meta: '9 条轨迹 · 60s @ 16 fps' }
-		],
-		sekai_4k: [
-			{ src: BASE + 'camera_demo/grid_full_4001f.mp4', title: 'Sekai 4,001 帧相机展开', meta: '9 个场景 · 250s @ 16 fps' }
-		],
-		sekai_60s: [
-			{ src: BASE + 'camera_demo/grid_60s_set1.mp4', title: 'Sekai 60s (961 帧) 展开 · Set 1', meta: '9 个场景 · 60s @ 16 fps' },
-			{ src: BASE + 'camera_demo/grid_60s_set2.mp4', title: 'Sekai 60s (961 帧) 展开 · Set 2', meta: '9 个场景 · 60s @ 16 fps' }
-		]
-	};
-
-	var state = { filter: 'droid_4k', view: 'clips', visible: 6, modalIdx: 0 };
-	var clipGrid = document.getElementById('galClipGrid');
-	var gridList = document.getElementById('galGridList');
-	var clipsWrap = document.getElementById('galClipsWrap');
-	var gridsWrap = document.getElementById('galGridsWrap');
-	var loadMoreBtn = document.getElementById('galLoadMore');
-	var countEl = document.getElementById('galCount');
-	var totalEl = document.getElementById('galTotal');
-
-	function renderGallery() {
-		if (state.view === 'grids') {
-			clipsWrap.hidden = true;
-			gridsWrap.hidden = false;
-			var grids = GRIDS[state.filter] || [];
-			gridList.classList.toggle('single', grids.length === 1);
-			gridList.replaceChildren();
-			grids.forEach(function(g) {
-				var card = document.createElement('div');
-				card.className = 'grid-video-card';
-				card.innerHTML =
-					'<video controls muted loop playsinline preload="metadata" src="' + g.src + '"></video>' +
-					'<div class="grid-meta"><strong>' + g.title + '</strong><span>' + g.meta + '</span></div>';
-				gridList.appendChild(card);
-			});
-			return;
-		}
-
-		clipsWrap.hidden = false;
-		gridsWrap.hidden = true;
-		var list = CLIPS[state.filter] || [];
-		var shown = Math.min(state.visible, list.length);
-		clipGrid.replaceChildren();
-
-		for (var i = 0; i < shown; i++) {
-			(function(idx) {
-				var c = list[idx];
-				var card = document.createElement('div');
-				card.className = 'clip-card';
-				card.tabIndex = 0;
-				card.innerHTML =
-					'<video muted loop playsinline preload="metadata" src="' + c.src + '"></video>' +
-					'<span class="clip-badge">' + c.id + ' &middot; ' + c.horizon + '</span>' +
-					'<div class="clip-meta"><span>' + (state.filter.indexOf('droid') === 0 ? 'DROID Robot Action' : 'Sekai Camera Pose') + '</span><strong>' + c.task + '</strong></div>';
-				var v = card.querySelector('video');
-				card.addEventListener('mouseenter', function() { v.play().catch(function() {}); });
-				card.addEventListener('mouseleave', function() { v.pause(); });
-				card.addEventListener('click', function() { openVideoModal(idx); });
-				card.addEventListener('keydown', function(e) {
-					if (e.key === 'Enter' || e.key === ' ') {
-						e.preventDefault();
-						openVideoModal(idx);
-					}
-				});
-				clipGrid.appendChild(card);
-			})(i);
-		}
-
-		countEl.textContent = String(shown);
-		totalEl.textContent = String(list.length);
-		loadMoreBtn.hidden = shown >= list.length;
-	}
-
-	document.querySelectorAll('[data-gal-filter]').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			if (state.filter === btn.dataset.galFilter) return;
-			state.filter = btn.dataset.galFilter;
-			state.visible = 6;
-			document.querySelectorAll('[data-gal-filter]').forEach(function(b) {
-				b.classList.toggle('active', b === btn);
-			});
-			renderGallery();
-		});
-	});
-
-	document.querySelectorAll('[data-gal-view]').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			if (state.view === btn.dataset.galView) return;
-			state.view = btn.dataset.galView;
-			document.querySelectorAll('[data-gal-view]').forEach(function(b) {
-				b.classList.toggle('active', b === btn);
-			});
-			renderGallery();
-		});
-	});
-
-	loadMoreBtn.addEventListener('click', function() {
-		var list = CLIPS[state.filter] || [];
-		state.visible = Math.min(list.length, state.visible + 6);
-		renderGallery();
-	});
-
-	renderGallery();
-
-	// 5. Image zoom modal
-	var imageModal = document.getElementById('imageModal');
-	var imageModalImg = document.getElementById('imageModalImg');
-	var imageModalTitle = document.getElementById('imageModalTitle');
-	document.querySelectorAll('[data-zoom-src]').forEach(function(btn) {
-		btn.addEventListener('click', function() {
-			imageModalImg.src = btn.dataset.zoomSrc;
-			imageModalImg.alt = btn.dataset.zoomTitle || '';
-			imageModalTitle.textContent = btn.dataset.zoomTitle || '';
-			imageModal.showModal();
-		});
-	});
-	document.getElementById('imageModalClose').addEventListener('click', function() { imageModal.close(); });
-	imageModal.addEventListener('click', function(e) { if (e.target === imageModal) imageModal.close(); });
-
-	// 6. Video lightbox modal
-	var videoModal = document.getElementById('videoModal');
-	var videoModalPlayer = document.getElementById('videoModalPlayer');
-	var videoModalSub = document.getElementById('videoModalSub');
-	var videoModalTitle = document.getElementById('videoModalTitle');
-
-	function updateVideoModal() {
-		var list = CLIPS[state.filter] || [];
-		var c = list[state.modalIdx];
-		if (!c) return;
-		videoModalPlayer.src = c.src;
-		videoModalPlayer.play().catch(function() {});
-		videoModalSub.textContent = c.id + ' · ' + c.horizon;
-		videoModalTitle.textContent = c.task;
-	}
-
-	function openVideoModal(idx) {
-		state.modalIdx = idx;
-		updateVideoModal();
-		videoModal.showModal();
-	}
-
-	function stepVideoModal(delta) {
-		var list = CLIPS[state.filter] || [];
-		if (!list.length) return;
-		state.modalIdx = (state.modalIdx + delta + list.length) % list.length;
-		updateVideoModal();
-	}
-
-	document.getElementById('videoModalPrev').addEventListener('click', function() { stepVideoModal(-1); });
-	document.getElementById('videoModalNext').addEventListener('click', function() { stepVideoModal(1); });
-	document.getElementById('videoModalClose').addEventListener('click', function() { videoModal.close(); });
-	videoModal.addEventListener('click', function(e) { if (e.target === videoModal) videoModal.close(); });
-	videoModal.addEventListener('close', function() { videoModalPlayer.pause(); });
-	document.addEventListener('keydown', function(e) {
-		if (!videoModal.open) return;
-		if (e.key === 'ArrowLeft') stepVideoModal(-1);
-		if (e.key === 'ArrowRight') stepVideoModal(1);
-	});
-
-	// 7. Copy BibTeX
-	var copyBtn = document.getElementById('copyBibtex');
-	var bibtexEl = document.getElementById('bibtexCode');
-	copyBtn.addEventListener('click', function() {
-		var text = bibtexEl.textContent;
-		if (navigator.clipboard && navigator.clipboard.writeText) {
-			navigator.clipboard.writeText(text).catch(function() {});
-		}
-		copyBtn.textContent = 'Copied';
-		window.setTimeout(function() { copyBtn.textContent = 'Copy BibTeX'; }, 1500);
-	});
-})();
-</script>
+<script src="article.js"></script>
 </body>
 </html>

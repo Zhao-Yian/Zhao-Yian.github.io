@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="author" content="Yian Zhao">
+	<meta name="keywords" content="Fréchet Forcing, World Models, Streaming Video Generation, Long-Horizon Rollout, MiniWorld, LingBot-World 2.0, Yian Zhao">
+	<meta name="description" content="Fréchet Forcing：基于分布级监督的长时程流式世界模型后训练框架，无需教师模型或长视频真值，仅用 381 帧短视频片段即可在 MiniWorld 与 LingBot-World 2.0 上实现 4,000 帧以上的高保真可控展开。">
+	<title>Fréchet Forcing：基于分布级监督的长时程流式世界模型后训练 | Yian Zhao</title>
+	<link rel="alternate" hreflang="en" href="./">
+	<link rel="alternate" hreflang="zh-CN" href="zh.html">
+	<script>
+		(function() {
+			var saved = null;
+			try {
+				saved = localStorage.getItem('yian-theme');
+			} catch (e) {}
+			if (saved === 'light' || saved === 'dark') {
+				document.documentElement.setAttribute('data-theme', saved);
+			}
+		})();
+	</script>
+	<script>
+		window.MathJax = {
+			tex: {
+				inlineMath: [['$', '$'], ['\\(', '\\)']],
+				displayMath: [['$$', '$$'], ['\\[', '\\]']]
+			},
+			svg: { fontCache: 'global' }
+		};
+	</script>
+	<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+	<link rel="stylesheet" href="article.css">
+</head>
+<body>
+<div class="page-shell">
+	<nav class="top-nav" aria-label="网站导航">
+		<a class="nav-brand" href="../../">Yian Zhao</a>
+		<div class="nav-links">
+			<a href="../../">首页</a>
+			<a href="../">博客</a>
+			<a href="../../Frechet_Forcing/" target="_blank" rel="noopener">项目主页</a>
+			<a class="language-switch" href="./" lang="en" hreflang="en">English</a>
+			<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换浅色或深色主题" title="切换浅色或深色主题">
+				<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+				<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+			</button>
+		</div>
+	</nav>
+
+	<article class="article">
+		<nav class="post-actions" aria-label="相关资源">
+			<a href="https://arxiv.org/abs/2610.25666v2" target="_blank" rel="noopener">Paper</a>
+			<a href="../../Frechet_Forcing/" target="_blank" rel="noopener">项目与演示</a>
+			<a href="https://github.com/Zhao-Yian/Frechet_Forcing" target="_blank" rel="noopener">代码</a>
+			<a href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank" rel="noopener">模型</a>
+			<a href="https://zhao-yian.github.io/MiniWorld/" target="_blank" rel="noopener">MiniWorld</a>
+		</nav>
+
+		<h1>Fréchet Forcing：基于分布级监督的长时程流式世界模型后训练</h1>
+		<p class="post-subtitle">
+			Distribution-Level Supervision for Long-Horizon Streaming World Models
+		</p>
+
+		<div class="post-meta">
+			<span>作者：<strong>Yian Zhao</strong></span>
+			<span>发布日期：2026-12-05</span>
+			<span>主题：World Models &middot; Streaming Video Generation &middot; Distribution-Level Supervision</span>
+		</div>
+
+		<details class="toc-card" open>
+			<summary>目录</summary>
+			<ul>
+				<li><a href="#abstract">摘要</a></li>
+				<li><a href="#sec-motivation">1. 问题背景：监督真空与现有路线的瓶颈</a></li>
+				<li><a href="#sec-method">2. 方法：从微观回归转向宏观统计监督</a></li>
+				<li><a href="#sec-ins">2.1 指令跟随（Instruction Following）</a></li>
+				<li><a href="#sec-ctx">2.2 上下文保真（Context Fidelity）</a></li>
+				<li><a href="#sec-real">2.3 真实性匹配（Reality Matching）与联合训练</a></li>
+				<li><a href="#sec-experiments">3. 实验结果：MiniWorld 与 LingBot-World 2.0</a></li>
+				<li><a href="#sec-quality">3.1 4,001 帧长时程分布质量</a></li>
+				<li><a href="#sec-fidelity">3.2 长时程视觉保真度、稳定性与动作可控性</a></li>
+				<li><a href="#sec-demos">3.3 长时程定性视频展示</a></li>
+				<li><a href="#sec-ablations">4. 消融分析与分布漂移演化</a></li>
+				<li><a href="#sec-limitations">5. 局限性与讨论</a></li>
+				<li><a href="#sec-references">参考文献与引用</a></li>
+			</ul>
+		</details>
+
+		<section id="abstract">
+			<blockquote>
+				<p>
+					<strong>摘要。</strong>流式视频世界模型面向开放式自回归生成，但其训练数据始终是有限长度的视频片段。一旦推理展开（rollout）超出训练视野，模型生成的历史上下文便会逐渐偏离训练分布，导致预测误差不断累积，并最终引发场景一致性与指令跟随能力的退化。现有方法要么依赖与未来帧时间对齐的真值回归——这在超出录制视频长度后即陷入“监督真空”；要么依赖外部生成式教师模型进行蒸馏，但外部教师通常缺乏动作控制接口，且自身在长时程展开中同样会发生分布漂移。
+				</p>
+				<p>
+					本文介绍 <strong>Fréchet Forcing</strong>（<a href="https://arxiv.org/abs/2610.25666v2" target="_blank" rel="noopener">Paper</a>），一种无需教师模型、仅使用有限长度短视频片段的分布级后训练框架。该方法不要求与未录制的未来帧逐帧对齐，而是直接优化部署时的多步采样器，通过两项互补的 Fréchet 距离目标——<em>上下文保真</em>（context fidelity）与<em>真实性匹配</em>（reality matching）——约束自由展开的特征分布，并辅以<em>指令跟随</em>（instruction following）目标在含噪/含误差历史上维持动作可控性。在 <strong>MiniWorld (1B)</strong> 与 <strong>LingBot-World 2.0 (1.3B)</strong> 上的实验表明，仅在 381 帧短视频片段上后训练，即可在 4,000 帧以上的展开中维持高保真生成与准确的远端动作响应；在 DROID 上，末端 FVD 从 2,013.3 降至 72.5。
+				</p>
+			</blockquote>
+		</section>
+
+		<div class="metric-strip" aria-label="核心实验指标摘要">
+			<div class="metric-box">
+				<strong>2,013.3 &rarr; 72.5</strong>
+				<span>DROID 末端区间（3k–4k 帧）FVD 下降超 96%（MiniWorld），优于 DMD（166.4）</span>
+			</div>
+			<div class="metric-box">
+				<strong>96.9% / 89.3%</strong>
+				<span>Sekai 第 3,581 帧反事实转向方向准确率与旋转增益（MiniWorld / LingBot-World 2.0 均达 96.9%）</span>
+			</div>
+			<div class="metric-box">
+				<strong>381 &rarr; 4,000+ 帧</strong>
+				<span>仅用 381 帧短视频片段后训练，在两个骨干架构上均稳定超过 10&times; 训练视野</span>
+			</div>
+		</div>
+
+		<!-- Hero Interactive 3x3 Demo -->
+		<div class="media-showcase">
+			<div class="media-toolbar">
+				<span class="media-toolbar-label">长时程 3&times;3 同步流式展开（单帧真实观测出发）</span>
+				<div class="segmented" role="group" aria-label="切换开篇演示视频">
+					<button class="active" type="button" data-hero-key="droid_4k">DROID &middot; 4,001 帧</button>
+					<button type="button" data-hero-key="sekai_4k">Sekai &middot; 4,001 帧</button>
+					<button type="button" data-hero-key="droid_60s">DROID &middot; 60s (961 帧)</button>
+					<button type="button" data-hero-key="sekai_60s">Sekai &middot; 60s (961 帧)</button>
+				</div>
+			</div>
+			<div class="video-stage">
+				<video id="heroVideo" controls autoplay muted loop playsinline preload="metadata" src="../../Frechet_Forcing/droid_demo/grid_ultra_4001f_set1.mp4"></video>
+			</div>
+			<div class="media-caption">
+				<strong id="heroTitle">DROID 动作条件机械臂操作（4,001 帧）</strong>
+				<span id="heroMeta">9 条独立测试轨迹，从单张初始观测帧出发持续展开约 4.2 分钟（16 fps 回放）</span>
+			</div>
+		</div>
+
+		<figure class="paper-figure">
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig1_teaser.png" data-zoom-title="图 1：仅用短视频监督实现的 4,000 帧场景保真（MiniWorld）与远端指令跟随（LingBot-World 2.0）">
+				<img src="assets/fig1_teaser.png" alt="Figure 1: MiniWorld 在 DROID 上的 4,000 帧场景保真对比，以及 LingBot-World 2.0 在第 3,581 帧执行左右转向指令的对比" loading="lazy">
+				<span class="figure-zoom-hint">点击查看大图</span>
+			</button>
+			<figcaption>
+				<strong>图 1：短视频监督下的长时程生成与控制（论文 Figure 1）。</strong>(a) 长时程场景保真：在 DROID 上给定相同初始观测与动作序列，预训练 <code>MiniWorld</code> 迅速出现严重的高频重复纹理伪影，而 <code>MiniWorld-FF</code> 在第 4,000 帧仍保持桌面布局与物体细节；(b) 长时程指令跟随：在 Sekai 上展开至第 3,581 帧后下达左转或右转指令，基座 <code>LingBot-World 2.0</code> 已退化为无结构雾状噪声并丧失响应，而 <code>LingBot-World 2.0-FF</code> 准确执行了远端转向指令。
+			</figcaption>
+		</figure>
+
+		<!-- Section 1 -->
+		<h2 id="sec-motivation">1. 问题背景：监督真空与现有路线的瓶颈</h2>
+
+		<p>
+			生成式流式世界模型以自回归方式逐块预测未来观测，每一步都以不断演化的视觉历史和实时动作控制信号为条件 [5, 8, 43]。这一范式使机器人操作仿真与可导航交互环境成为可能，但也面临一个根本矛盾：<strong>部署期望模型支持开放式（open-ended）展开，而训练数据永远只包含有限长度的视频片段。</strong>
+		</p>
+
+		<p>
+			当推理长度超出训练片段视野时，模型不再看到干净的真值历史，而必须以自身并不完美的预测作为后续条件。微小的单步误差经由自回归上下文重新输入并不断放大，使生成轨迹逐步偏离训练分布。如图 1 所示，这种分布偏移（distribution shift）在长时程上表现为两类典型崩溃：在机械臂操作场景（DROID）中画面退化为高频网格纹理伪影，在可导航场景（Sekai）中画面持续变暗或模糊为无结构雾霭，最终导致模型完全丧失对远端控制指令的响应能力。
+		</p>
+
+		<figure class="paper-figure">
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig2_paradigm.png" data-zoom-title="图 2：三种长时程监督范式对比（Regression-based vs. Teacher-based vs. Fréchet Forcing）">
+				<img src="assets/fig2_paradigm.png" alt="Figure 2: 基于回归的方法、基于教师的方法与 Fréchet Forcing 的监督机制对比" loading="lazy">
+				<span class="figure-zoom-hint">点击查看大图</span>
+			</button>
+			<figcaption>
+				<strong>图 2：长时程展开的监督范式对比（论文 Figure 2）。</strong>(a) 基于回归的方法依赖与录制短片段时间对齐的真值目标，超出片段长度后进入无监督区域；(b) 基于教师的方法依赖外部或自拷贝生成教师，前者常缺乏动作接口，后者自身也会发生长时程漂移；(c) Fréchet Forcing 直接用 Fréchet 距离将自由展开的特征统计量对齐到真实数据分布。
+			</figcaption>
+		</figure>
+
+		<p>
+			如图 2 所示，现有缓解分布偏移的训练路线均存在结构性限制：
+		</p>
+
+		<ul>
+			<li>
+				<strong>基于逐帧回归的路线（Regression-based）</strong>：如 Resampling Forcing [10]、Stable Video Infinity [19] 与 AR Forcing [38]，在被自身误差污染的历史上继续回归录制好的未来片段；另有 BAgger [26]、LIVE [13] 借助轨迹时间反演恢复起始真值。这类方法的共同瓶颈在于监督目标始终绑定在已录制的短片段（或可逆轨迹）内：一旦自由展开进入未曾录制的远端状态，便落入<em>监督真空（supervision vacuum）</em>，无法获得直接梯度。
+			</li>
+			<li>
+				<strong>基于教师蒸馏的路线（Teacher-based）</strong>：如 Self Forcing [14]、Self-Forcing++ [6]、Rolling Forcing [22]、LongLive [37]、RMD [7] 等 DMD [39, 40] 系列方法，借助冻结教师模型与在线判别器的分数差值指导学生展开。但在动作条件世界模型中，外部通用视频教师往往缺乏动作控制接口，而以世界模型自身作为冻结教师时，教师在长时程状态上的分数同样存在分布漂移，容易引入过曝、过锐或纹理失真（见表 3 与图 4）。
+			</li>
+		</ul>
+
+		<p>
+			我们观察到，抑制长时程分布偏移并不需要与某条未录制的长视频逐帧对齐。只要将监督从<strong>微观逐帧回归</strong>切换至<strong>宏观统计分布监督</strong>，短视频片段本身就足以提供覆盖任意展开长度的有效约束：一段长展开只需准确执行动作指令，同时作为自身初始场景的真实延续保持在真实视频的特征分布流形上。
+		</p>
+
+		<!-- Section 2 -->
+		<h2 id="sec-method">2. 方法：从微观回归转向宏观统计监督</h2>
+
+		<p>
+			给定一个动作条件流式生成器 $G_\theta$ 及其部署采样器 $S_\theta$，采样器从初始观测 $o$、动作序列 $a$ 与高斯噪声 $\xi$ 出发，以自回归方式逐块生成潜变量并写入滚动上下文缓存。Fréchet Forcing 在不修改骨干网络架构、条件接口、多步采样调度与滚动 KV cache 的前提下，仅用短真实视频片段 $x$ 对模型进行后训练。
+		</p>
+
+		<figure class="paper-figure">
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig3_overview.png" data-zoom-title="图 3：Fréchet Forcing 框架总览（指令跟随、上下文保真与真实性匹配）">
+				<img src="assets/fig3_overview.png" alt="Figure 3: Fréchet Forcing 的三项互补损失函数结构示意图" loading="lazy">
+				<span class="figure-zoom-hint">点击查看大图</span>
+			</button>
+			<figcaption>
+				<strong>图 3：Fréchet Forcing 框架总览（论文 Figure 3）。</strong>左：指令跟随损失 $\mathcal{L}_{\text{ins}}$ 在“重生成前缀 + 真实末端块”的混合历史上监督录制续写；中：上下文保真损失 $\mathcal{L}_{\text{ctx}}$ 将自由展开的潜变量统计量按源片段均值中心化后与中心化的真实残差做 Fréchet 距离匹配；右：真实性匹配损失 $\mathcal{L}_{\text{real}}$ 在冻结的 DINOv2 感知特征空间中对齐生成帧与真实帧分布。
+			</figcaption>
+		</figure>
+
+		<p>
+			如图 3 所示，Fréchet Forcing 联合优化三项互补损失：
+		</p>
+
+		<div class="math-block">
+			$$\mathcal{L} = \lambda_{\text{ins}}\mathcal{L}_{\text{ins}} + \lambda_{\text{ctx}}\mathcal{L}_{\text{ctx}} + \lambda_{\text{real}}\mathcal{L}_{\text{real}}$$
+		</div>
+
+		<p>
+			默认设置 $\lambda_{\text{ins}} = \lambda_{\text{ctx}} = \lambda_{\text{real}} = 1$（第 4 节表 6 的权重消融验证了三项等权配置在视频质量与动作响应上均达到最优）。
+		</p>
+
+		<h3 id="sec-ins">2.1 指令跟随（Instruction Following, $\mathcal{L}_{\text{ins}}$）</h3>
+
+		<p>
+			要在长时程展开中保持可控性，模型必须在历史包含自身累积误差的情况下依然准确响应动作指令。若仅在干净真值历史上训练，模型在推理时仍易受暴露偏差影响；反之，若将整个条件历史全部替换为自生成块 [10]，前缀末端的空间微漂移会与录制续写首帧产生几何冲突，迫使模型在每个块边界处重绘场景，从而引入周期性闪烁。
+		</p>
+
+		<p>
+			为了将“前缀误差暴露”与“边界几何对齐”解耦，我们构造混合条件历史 $h_c$：给定长度为 $c$ 的真实历史潜变量，先将前 $c - 1$ 块加噪至 $t_a$ 并由部署采样器 $S_\theta$ 在 <code>stop-gradient</code> 下重新去噪，同时<strong>保留最后一个真实块 $x_{c-1}$</strong> 以衔接后续目标：
+		</p>
+
+		<div class="math-block">
+			$$h_c = \big[\,\operatorname{sg} S_\theta(x^{t_a}_{&lt;c-1}, a),\; x_{c-1}\,\big]$$
+		</div>
+
+		<p>
+			由于 <code>MiniWorld</code> 与 <code>LingBot-World 2.0</code> 均采用流匹配（Flow Matching）[21, 23]，设后续 $W$ 个真实块为 $y = (x_c, \dots, x_{c+W-1})$，其与标准高斯噪声 $\epsilon \sim \mathcal{N}(0, I)$ 的线性插值为 $y_t = (1-t)y + t\epsilon$，模型预测从噪声到数据的速度场 $u_\theta$：
+		</p>
+
+		<div class="math-block">
+			$$\mathcal{L}_{\text{ins}} = \mathbb{E}\Big[\big\| u_\theta(y_t \mid h_c, a, t) - (y - \epsilon) \big\|_2^2\Big]$$
+		</div>
+
+		<p>
+			重生成前缀 $\operatorname{sg} S_\theta(x^{t_a}_{&lt;c-1}, a)$ 训练模型从含误差历史中恢复正确的动作响应，而真实的末端块 $x_{c-1}$ 消除了目标接缝处的空间错位，有效抑制块边界周期性闪烁。
+		</p>
+
+		<h3 id="sec-ctx">2.2 上下文保真（Context Fidelity, $\mathcal{L}_{\text{ctx}}$）</h3>
+
+		<p>
+			录制续写只能在短片段内监督动作，无法约束超出片段的自由展开。同时，若只对自由展开施加无条件的边缘分布匹配，模型可以将某条轨迹漂移至数据集中其他场景的外观而不改变整体边缘分布。
+		</p>
+
+		<p>
+			为此，上下文保真损失在<strong>源片段中心化的潜变量残差</strong>上执行分布匹配。对于潜变量序列，特征映射 $\psi_i$ 拼接相邻两个潜变量的逐通道空间均值与标准差，以同时刻画单帧外观与局部时序相关性。对于第 $b$ 条轨迹，设 $f_{b,i} = \psi_i(z_b)$ 为自由展开带梯度尾部提取的特征，我们用其对应真实源窗口 $x_b$ 的均值 $m_b$ 对其进行中心化：
+		</p>
+
+		<div class="math-block">
+			$$m_b = \frac{1}{J}\sum_{j=1}^{J} \psi_j(x_b), \qquad \tilde{f}_{b,i} = f_{b,i} - m_b$$
+		</div>
+
+		<p>
+			随后将跨样本池化后的生成残差 $\tilde{f}_{b,i}$ 与同样按各自窗口均值中心化的真实视频片段残差计算 Fréchet 距离：
+		</p>
+
+		<div class="math-block">
+			$$\mathrm{FD}(g, r) = \|\mu_g - \mu_r\|_2^2 + \operatorname{tr}\!\left(\Sigma_g + \Sigma_r - 2\big(\Sigma_r^{1/2}\Sigma_g\Sigma_r^{1/2}\big)^{1/2}\right)$$
+		</div>
+
+		<p>
+			关键在于使用<strong>真实源窗口均值 $m_b$</strong>（而非展开自身均值）进行中心化：任何系统性的曝光偏移或场景外观漂移都会被保留在残差 $\tilde{f}_{b,i}$ 中并直接推高均值与协方差距离，从而在不依赖未来真值帧的前提下将自由展开锚定在源场景外观附近。
+		</p>
+
+		<h3 id="sec-real">2.3 真实性匹配（Reality Matching, $\mathcal{L}_{\text{real}}$）与联合后训练</h3>
+
+		<p>
+			潜空间的低阶通道统计量能够约束全局色调与亮度，但不足以限制高频空间几何与物体结构：单独优化潜变量矩仍可能诱发重复网格纹理或结构畸变。真实性匹配损失取自由展开带梯度尾部的最后 $D$ 个块 $z_{\text{tail}}$，经冻结的 VAE 解码器还原为 RGB 帧并做时间子采样，送入冻结的 <strong>DINOv2</strong> [24] 编码器 $\phi$ 提取感知特征：
+		</p>
+
+		<div class="math-block">
+			$$q_i = \phi\big(\mathrm{Dec}(z_{\text{tail}})_i\big)$$
+		</div>
+
+		<p>
+			$\mathcal{L}_{\text{real}}$ 计算生成帧特征 $q_i$ 与真实训练帧特征参考群体之间的归一化 Fréchet 距离。梯度经冻结的 DINOv2 与 VAE 解码器回传至生成器，直接惩罚高频纹理崩坏并维持清晰的物体边界与场景几何。
+		</p>
+
+		<p>
+			在联合后训练中，参数共享的两条分支同步运行：条件分支在混合历史上计算 $\mathcal{L}_{\text{ins}}$；自由展开分支使用部署采样器从真实上下文潜变量出发生成轨迹，仅保留最后 $K$ 次采样调用的梯度图，并在该带梯度尾部共享计算 $\mathcal{L}_{\text{ctx}}$ 与 $\mathcal{L}_{\text{real}}$。借鉴 FD-loss [35]，我们采用指数移动平均（EMA）从小批量展开中估计群体一二阶矩，并对两项分布损失进行自归一化：
+		</p>
+
+		<div class="math-block">
+			$$\mathcal{L}_j = \frac{\mathrm{FD}_j}{\operatorname{sg}(\mathrm{FD}_j) + \varepsilon}, \qquad j \in \{\text{ctx}, \text{real}\}$$
+		</div>
+
+		<p>
+			自归一化既保持了 Fréchet 距离的梯度方向，又稳定了不同特征空间与训练阶段间的梯度尺度，使三项损失能够以等权 $(1, 1, 1)$ 稳定协同优化。
+		</p>
+
+		<!-- Section 3 -->
+		<h2 id="sec-experiments">3. 实验结果：MiniWorld 与 LingBot-World 2.0</h2>
+
+		<p>
+			我们在两类不同的动作条件流式世界模型骨干上验证 Fréchet Forcing：1B 参数的 <strong>MiniWorld</strong> [43]（预训练于 253 帧片段，评测于 DROID 机械臂操作 [15] 与 Sekai 相机控制探索 [20]）以及 1.3B 参数的 <strong>LingBot-World 2.0</strong> [8]（4 步 causal-fast 配置，评测于 Sekai）。所有模型均仅在 <strong>381 帧</strong>真实短视频片段上进行后训练。
+		</p>
+
+		<p>
+			在两个骨干上，我们将 Fréchet Forcing 与四类基线进行对照：预训练检查点（<code>Base</code>）、继续流匹配微调（<code>FM</code>）、Resampling Forcing（<code>RF</code> [10]），以及以冻结骨干副本作为教师的分布匹配蒸馏（<code>DMD</code> [14, 39, 40]）。每项设定均在 32 条独立测试轨迹上使用一致的初始观测、动作序列与随机种子展开至第 4,001 帧，按 6 个时间区间（1–253、253–509、509–1k、1k–1.8k、1.8k–3k、3k–4k 帧）评估 CLIP-FD [27]、FVD [30]、DROID 回放 PSNR、DOVER [33]、相对亮度、清晰度、块边界闪烁，以及基于 VGGT [32] 的相机偏航角相关性与第 3,581 帧反事实转向指标。
+		</p>
+
+		<h3 id="sec-quality">3.1 4,001 帧长时程分布质量</h3>
+
+		<div class="table-card">
+			<div class="table-header">
+				<span>表 1：DROID 长时程分布质量（MiniWorld，32 条测试轨迹展开至第 4,001 帧）</span>
+				<span>Paper Table 1</span>
+			</div>
+			<div class="table-scroll">
+				<table>
+					<thead>
+						<tr>
+							<th rowspan="2">Method</th>
+							<th colspan="6">CLIP-FD &darr;</th>
+							<th colspan="6">FVD &darr;</th>
+						</tr>
+						<tr>
+							<th>1–253</th>
+							<th>253–509</th>
+							<th>509–1k</th>
+							<th>1k–1.8k</th>
+							<th>1.8k–3k</th>
+							<th>3k–4k</th>
+							<th>1–253</th>
+							<th>253–509</th>
+							<th>509–1k</th>
+							<th>1k–1.8k</th>
+							<th>1.8k–3k</th>
+							<th>3k–4k</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Base</td>
+							<td>38.3</td><td>60.9</td><td>104.4</td><td>223.4</td><td>356.8</td><td>441.7</td>
+							<td>45.6</td><td>81.1</td><td>177.0</td><td>721.4</td><td>1,964.0</td><td>2,013.3</td>
+						</tr>
+						<tr>
+							<td>FM</td>
+							<td>38.3</td><td>64.4</td><td>104.9</td><td>194.8</td><td>299.6</td><td>382.5</td>
+							<td>43.5</td><td>85.8</td><td>163.0</td><td>466.7</td><td>1,408.0</td><td>1,977.0</td>
+						</tr>
+						<tr>
+							<td>RF</td>
+							<td>39.8</td><td>91.8</td><td>211.5</td><td>323.5</td><td>396.4</td><td>435.4</td>
+							<td>45.4</td><td>118.2</td><td>407.6</td><td>765.0</td><td>1,021.7</td><td>1,255.0</td>
+						</tr>
+						<tr>
+							<td>DMD</td>
+							<td>33.2</td><td>48.9</td><td>52.5</td><td>53.4</td><td>51.9</td><td>53.3</td>
+							<td>91.1</td><td>153.0</td><td>162.0</td><td>159.9</td><td>164.0</td><td>166.4</td>
+						</tr>
+						<tr class="ours-row">
+							<td><strong>Fréchet Forcing (ours)</strong></td>
+							<td><strong>30.3</strong></td><td><strong>41.7</strong></td><td><strong>38.2</strong></td><td><strong>37.9</strong></td><td><strong>38.7</strong></td><td><strong>43.0</strong></td>
+							<td><strong>39.5</strong></td><td><strong>67.1</strong></td><td><strong>56.6</strong></td><td><strong>60.9</strong></td><td><strong>66.0</strong></td><td><strong>72.5</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="table-card">
+			<div class="table-header">
+				<span>表 2：Sekai 长时程分布质量（MiniWorld 与 LingBot-World 2.0，32 条测试轨迹至第 4,001 帧）</span>
+				<div class="segmented" role="tablist" aria-label="切换 Sekai 骨干网络表格">
+					<button class="active" type="button" role="tab" data-t2-tab="mw">MiniWorld (1B)</button>
+					<button type="button" role="tab" data-t2-tab="lb">LingBot-World 2.0 (1.3B)</button>
+				</div>
+			</div>
+
+			<div class="table-scroll" data-t2-pane="mw">
+				<table>
+					<thead>
+						<tr>
+							<th rowspan="2">Method (MiniWorld)</th>
+							<th colspan="6">CLIP-FD &darr;</th>
+							<th colspan="6">FVD &darr;</th>
+						</tr>
+						<tr>
+							<th>1–253</th><th>253–509</th><th>509–1k</th><th>1k–1.8k</th><th>1.8k–3k</th><th>3k–4k</th>
+							<th>1–253</th><th>253–509</th><th>509–1k</th><th>1k–1.8k</th><th>1.8k–3k</th><th>3k–4k</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Base</td>
+							<td>291.7</td><td>452.2</td><td>494.1</td><td>546.7</td><td>576.1</td><td>634.0</td>
+							<td>375.0</td><td>1,080.0</td><td>1,108.0</td><td>1,230.0</td><td>1,198.0</td><td>1,239.0</td>
+						</tr>
+						<tr>
+							<td>FM</td>
+							<td>268.6</td><td>433.4</td><td>470.1</td><td>499.0</td><td>520.4</td><td>544.8</td>
+							<td>321.0</td><td>1,032.0</td><td>1,103.0</td><td>1,090.0</td><td>1,164.0</td><td>1,121.0</td>
+						</tr>
+						<tr>
+							<td>RF</td>
+							<td>192.0</td><td>282.9</td><td>351.1</td><td>405.6</td><td>429.5</td><td>495.6</td>
+							<td>240.0</td><td>541.0</td><td>773.0</td><td>887.0</td><td>953.0</td><td>1,051.0</td>
+						</tr>
+						<tr>
+							<td>DMD</td>
+							<td>170.3</td><td>250.7</td><td>299.3</td><td>311.2</td><td>304.1</td><td>309.3</td>
+							<td><strong>159.0</strong></td><td>416.0</td><td>585.0</td><td>616.0</td><td>706.0</td><td>653.0</td>
+						</tr>
+						<tr class="ours-row">
+							<td><strong>Fréchet Forcing (ours)</strong></td>
+							<td><strong>147.1</strong></td><td><strong>181.1</strong></td><td><strong>200.8</strong></td><td><strong>225.1</strong></td><td><strong>219.0</strong></td><td><strong>232.2</strong></td>
+							<td>180.0</td><td><strong>275.0</strong></td><td><strong>295.0</strong></td><td><strong>448.0</strong></td><td><strong>414.0</strong></td><td><strong>485.0</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="table-scroll" data-t2-pane="lb" hidden>
+				<table>
+					<thead>
+						<tr>
+							<th rowspan="2">Method (LingBot-World 2.0)</th>
+							<th colspan="6">CLIP-FD &darr;</th>
+							<th colspan="6">FVD &darr;</th>
+						</tr>
+						<tr>
+							<th>1–253</th><th>253–509</th><th>509–1k</th><th>1k–1.8k</th><th>1.8k–3k</th><th>3k–4k</th>
+							<th>1–253</th><th>253–509</th><th>509–1k</th><th>1k–1.8k</th><th>1.8k–3k</th><th>3k–4k</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Base</td>
+							<td>188.0</td><td>239.0</td><td>256.9</td><td>247.9</td><td>265.7</td><td>238.8</td>
+							<td>332.9</td><td>417.2</td><td>383.8</td><td>392.8</td><td>389.6</td><td>388.8</td>
+						</tr>
+						<tr>
+							<td>FM</td>
+							<td>207.3</td><td>278.7</td><td>276.9</td><td>289.4</td><td>305.5</td><td>285.7</td>
+							<td>386.8</td><td>545.3</td><td>499.8</td><td>582.3</td><td>571.2</td><td>561.6</td>
+						</tr>
+						<tr>
+							<td>RF</td>
+							<td>198.7</td><td>253.7</td><td>254.5</td><td>271.6</td><td>290.0</td><td>269.8</td>
+							<td>369.9</td><td>530.6</td><td>485.4</td><td>509.0</td><td>509.4</td><td>501.0</td>
+						</tr>
+						<tr>
+							<td>DMD</td>
+							<td><strong>167.2</strong></td><td>216.4</td><td>236.9</td><td>264.6</td><td>272.2</td><td>278.1</td>
+							<td>302.1</td><td>415.2</td><td>480.2</td><td>522.4</td><td>519.3</td><td>560.7</td>
+						</tr>
+						<tr class="ours-row">
+							<td><strong>Fréchet Forcing (ours)</strong></td>
+							<td>169.9</td><td><strong>193.7</strong></td><td><strong>208.6</strong></td><td><strong>231.8</strong></td><td><strong>225.3</strong></td><td><strong>235.3</strong></td>
+							<td><strong>285.7</strong></td><td><strong>351.1</strong></td><td><strong>356.0</strong></td><td><strong>362.7</strong></td><td><strong>372.4</strong></td><td><strong>351.2</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<p>
+			表 1 与表 2 的对比清晰地体现了分布级监督的优势。在 DROID 上，Fréchet Forcing 在全部 6 个时间区间均取得最低 CLIP-FD 与 FVD，末端 FVD 为 <strong>72.5</strong>，比 <code>FM</code>（1,977.0）与 <code>RF</code>（1,255.0）降低超过 94%，不足 <code>DMD</code>（166.4）的一半。在 Sekai 上，<code>MiniWorld</code> 末端 CLIP-FD 与 FVD 分别降至 232.2 与 485.0（优于 DMD 的 309.3 与 653.0）；在本身更强的 <code>LingBot-World 2.0</code> 上，<code>FM</code>、<code>RF</code> 与 <code>DMD</code> 均使末端 FVD 相对基座（388.8）恶化至 501–561，而 Fréchet Forcing 在全部 6 个区间均取得最低 FVD（末端降至 <strong>351.2</strong>）并在 5 个区间取得最低 CLIP-FD。
+		</p>
+
+		<figure class="paper-figure">
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig4_qualitative.png" data-zoom-title="图 4：Base、FM、RF、DMD 与 Fréchet Forcing 在两个骨干上的长时程定性对比">
+				<img src="assets/fig4_qualitative.png" alt="Figure 4: MiniWorld 在 DROID 与 LingBot-World 2.0 在 Sekai 上与 Base、FM、RF、DMD 的定性对比" loading="lazy">
+				<span class="figure-zoom-hint">点击查看大图</span>
+			</button>
+			<figcaption>
+				<strong>图 4：跨基线与跨骨干的长时程定性对比（论文 Figure 4）。</strong>(a) DROID 上的 MiniWorld：Base、FM 与 RF 均出现严重的周期网格伪影，DMD 虽保留大致布局但细节模糊，Fréchet Forcing 在第 4,000 帧仍保持桌面物体与背景清晰；(b) Sekai 上的 LingBot-World 2.0：FM 与 RF 出现结构模糊与重复纹理，DMD 产生过度锐化与色偏伪影，Fréchet Forcing 保持自然的地形轮廓与建筑细节。
+			</figcaption>
+		</figure>
+
+		<h3 id="sec-fidelity">3.2 视觉保真度、外观稳定性与长时程动作可控性</h3>
+
+		<p>
+			在 DROID 正反回放测试中，Fréchet Forcing 取得了 <strong>21.4 dB</strong> 的回放 PSNR（对照 <code>RF</code> 为 10.8 dB、<code>FM</code> 为 10.8 dB、<code>Base</code> 为 8.9 dB），同时 DOVER 感知质量得分为 0.235（接近真实视频参考值）。表 3 与表 4 进一步汇报了 Sekai 上两个骨干在末端区间的外观稳定性以及长时程动作跟随结果：
+		</p>
+
+		<div class="table-card">
+			<div class="table-header">
+				<span>表 3：Sekai 末端区间（2,997–4,001 帧）视觉保真度与外观稳定性</span>
+				<span>Paper Table 3</span>
+			</div>
+			<div class="table-scroll">
+				<table>
+					<thead>
+						<tr>
+							<th rowspan="2">Method</th>
+							<th colspan="4">MiniWorld</th>
+							<th colspan="4">LingBot-World 2.0</th>
+						</tr>
+						<tr>
+							<th>Brightness</th><th>Sharpness</th><th>Flicker</th><th>DOVER &uarr;</th>
+							<th>Brightness</th><th>Sharpness</th><th>Flicker</th><th>DOVER &uarr;</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Base</td>
+							<td>0.36</td><td>1.36</td><td>1.68</td><td>0.148</td>
+							<td>0.82</td><td>1.41</td><td>1.39</td><td>0.205</td>
+						</tr>
+						<tr>
+							<td>FM</td>
+							<td>0.68</td><td>1.92</td><td>1.36</td><td>0.152</td>
+							<td>0.88</td><td>0.57</td><td>1.37</td><td>0.172</td>
+						</tr>
+						<tr>
+							<td>RF</td>
+							<td>0.33</td><td>0.35</td><td>1.71</td><td>0.103</td>
+							<td>0.94</td><td>0.63</td><td>1.37</td><td>0.196</td>
+						</tr>
+						<tr>
+							<td>DMD</td>
+							<td>2.77</td><td>5.77</td><td>1.02</td><td>0.095</td>
+							<td>0.84</td><td>1.93</td><td>1.44</td><td>0.204</td>
+						</tr>
+						<tr class="ours-row">
+							<td><strong>Fréchet Forcing (ours)</strong></td>
+							<td><strong>0.83</strong></td><td><strong>0.78</strong></td><td><strong>0.99</strong></td><td><strong>0.205</strong></td>
+							<td><strong>1.01</strong></td><td><strong>1.17</strong></td><td><strong>1.36</strong></td><td><strong>0.287</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table-note">
+				Brightness 与 Sharpness 均以真实视频为 1.00 归一化，真实视频的块边界闪烁参考值为 1.01。
+			</div>
+		</div>
+
+		<div class="table-card">
+			<div class="table-header">
+				<span>表 4：Sekai 长时程指令跟随评测（连续偏航角追踪与第 3,581 帧反事实转向）</span>
+				<span>Paper Table 4</span>
+			</div>
+			<div class="table-scroll">
+				<table>
+					<thead>
+						<tr>
+							<th rowspan="2">Method</th>
+							<th colspan="3">MiniWorld</th>
+							<th colspan="3">LingBot-World 2.0</th>
+						</tr>
+						<tr>
+							<th>Yaw $r$ &uarr;</th><th>Turn Dir. (%) &uarr;</th><th>Rot. Gain (%)</th>
+							<th>Yaw $r$ &uarr;</th><th>Turn Dir. (%) &uarr;</th><th>Rot. Gain (%)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Base</td>
+							<td>0.20</td><td>28.1</td><td>&minus;6.5</td>
+							<td>0.86</td><td>90.6</td><td>75.2</td>
+						</tr>
+						<tr>
+							<td>FM</td>
+							<td>0.16</td><td>56.2</td><td>18.9</td>
+							<td>0.74</td><td>87.8</td><td>56.1</td>
+						</tr>
+						<tr>
+							<td>RF</td>
+							<td>0.10</td><td>50.0</td><td>&minus;1.8</td>
+							<td>0.78</td><td>90.6</td><td>58.4</td>
+						</tr>
+						<tr>
+							<td>DMD</td>
+							<td>0.88</td><td>93.8</td><td>83.0</td>
+							<td>0.82</td><td>93.8</td><td>59.8</td>
+						</tr>
+						<tr class="ours-row">
+							<td><strong>Fréchet Forcing (ours)</strong></td>
+							<td><strong>0.91</strong></td><td><strong>96.9</strong></td><td><strong>89.3</strong></td>
+							<td><strong>0.87</strong></td><td><strong>96.9</strong></td><td><strong>79.2</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table-note">
+				连续追踪指标 Yaw $r$ 计算自录制轨迹第 1,021–1,789 帧；反事实转向在长展开第 3,581 帧处分叉下达左右转弯指令，统计转向方向准确率（Dir.%）与有符号旋转增益（Gain%，占指令转角的百分比）。
+			</div>
+		</div>
+
+		<p>
+			表 3 揭示了不同方法的典型外观失效模式：在 <code>MiniWorld</code> 上，<code>Base</code> 与 <code>RF</code> 严重变暗（亮度 0.36 / 0.33），<code>DMD</code> 则显著过曝（2.77）并过锐（5.77），DOVER 跌至 0.095；Fréchet Forcing 维持亮度 0.83、最低闪烁 0.99 与 0.205 的 DOVER 得分。在 <code>LingBot-World 2.0</code> 上，Fréchet Forcing 同样避免了 <code>FM</code>/<code>RF</code> 的模糊（清晰度 0.57–0.63）与 <code>DMD</code> 的过锐（1.93），取得 1.01 的亮度比与 0.287 的最高 DOVER 分数。表 4 进一步证实，即使在第 3,581 帧下达新转向指令，Fréchet Forcing 在两个骨干上均达到 <strong>96.9%</strong> 的方向准确率，旋转增益分别达 <strong>89.3%</strong> 与 <strong>79.2%</strong>，高于 DMD 的 83.0% 与 59.8%。
+		</p>
+
+		<h3 id="sec-demos">3.3 长时程定性视频展示</h3>
+
+		<p>
+			下面嵌入了 DROID 与 Sekai 在 4,001 帧与 60 秒（961 帧）设定下的长时程流式展开视频。可按数据域与展开长度切换，悬停预览单条轨迹，点击打开大图播放器（支持键盘左右键翻页），或切换至 3&times;3 同步网格视图。
+		</p>
+
+		<div class="media-showcase" id="demoGallery">
+			<div class="gallery-controls">
+				<div class="segmented" role="tablist" aria-label="选择展示域与长度">
+					<button class="active" type="button" role="tab" data-gal-filter="droid_4k">DROID &middot; 4,001 帧</button>
+					<button type="button" role="tab" data-gal-filter="droid_60s">DROID &middot; 60s (961 帧)</button>
+					<button type="button" role="tab" data-gal-filter="sekai_4k">Sekai &middot; 4,001 帧</button>
+					<button type="button" role="tab" data-gal-filter="sekai_60s">Sekai &middot; 60s (961 帧)</button>
+				</div>
+				<div class="segmented" role="group" aria-label="切换单条或网格视图">
+					<button class="active" type="button" data-gal-view="clips">单条轨迹</button>
+					<button type="button" data-gal-view="grids">3&times;3 网格视频</button>
+				</div>
+			</div>
+
+			<div id="galClipsWrap">
+				<div class="clip-grid" id="galClipGrid"></div>
+				<div class="gallery-footer">
+					<button class="tab-btn" type="button" id="galLoadMore">展开更多样本</button>
+					<span>当前显示 <strong id="galCount">6</strong> / <strong id="galTotal">12</strong> 条 &middot; 悬停预览，点击放大播放</span>
+				</div>
+			</div>
+
+			<div id="galGridsWrap" hidden>
+				<div class="grid-video-list" id="galGridList"></div>
+			</div>
+		</div>
+
+		<!-- Section 4 -->
+		<h2 id="sec-ablations">4. 消融分析与分布漂移演化</h2>
+
+		<p>
+			为了验证三项损失各自的作用以及平衡权重的重要性，论文分别在 DROID 上做了逐项移除消融（表 5），并在 Sekai 上做了损失权重敏感性分析（表 6），同时可视化了经验展开分布 $p_t$ 随展开步数 $t$ 相对真实数据分布 $p_{\text{data}}$ 的漂移轨迹（图 5）。
+		</p>
+
+		<figure class="paper-figure">
+			<button class="figure-trigger" type="button" data-zoom-src="assets/fig5_drift.png" data-zoom-title="图 5：不同监督范式下经验展开分布 p_t 随时间步 t 相对真实数据分布 p_data 的演化">
+				<img src="assets/fig5_drift.png" alt="Figure 5: Base/FM、DMD 与 Fréchet Forcing 下展开分布随时间步的漂移对比" loading="lazy">
+				<span class="figure-zoom-hint">点击查看大图</span>
+			</button>
+			<figcaption>
+				<strong>图 5：真实数据统计监督对长时程分布漂移的约束（论文 Figure 5）。</strong>对比随时间步 $t$ 演化的经验展开分布 $p_t$ 与真实数据分布 $p_{\text{data}}$：(a) 基于回归的方法（Base/FM）随步数增加持续偏离真实分布；(b) DMD 即使引入教师分数监督，仍受限于教师自身分布偏移而发生漂移；(c) Fréchet Forcing 通过直接对齐真实数据统计量将长时程分布约束在 $p_{\text{data}}$ 附近。
+			</figcaption>
+		</figure>
+
+		<div class="table-card">
+			<div class="table-header">
+				<span>表 5：损失组件消融（MiniWorld on DROID，第 2,997–4,001 帧）</span>
+				<span>Paper Table 5</span>
+			</div>
+			<div class="table-scroll">
+				<table>
+					<thead>
+						<tr>
+							<th>Method</th>
+							<th>PSNR &uarr;</th>
+							<th>CLIP-FD &darr;</th>
+							<th>FVD &darr;</th>
+							<th>Sharpness</th>
+							<th>Flicker &darr;</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr><td>Base</td><td>8.9</td><td>441.7</td><td>2,013.3</td><td>1.56</td><td>1.46</td></tr>
+						<tr><td>FM</td><td>10.8</td><td>382.5</td><td>1,977.0</td><td>1.47</td><td>1.36</td></tr>
+						<tr><td>w/o $\mathcal{L}_{\text{ins}}$</td><td>20.3</td><td>48.9</td><td>93.1</td><td>1.16</td><td>1.20</td></tr>
+						<tr><td>w/o $\mathcal{L}_{\text{ctx}}$</td><td>20.5</td><td>80.4</td><td>130.0</td><td>1.12</td><td>1.13</td></tr>
+						<tr><td>w/o $\mathcal{L}_{\text{real}}$</td><td>19.1</td><td>79.4</td><td>202.7</td><td>1.32</td><td>1.14</td></tr>
+						<tr class="ours-row"><td><strong>Fréchet Forcing (ours)</strong></td><td><strong>21.4</strong></td><td><strong>43.0</strong></td><td><strong>72.5</strong></td><td><strong>1.08</strong></td><td><strong>1.12</strong></td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<p>
+			表 5 显示，移除三项损失中的任意一项都会带来明显退化：去掉 $\mathcal{L}_{\text{real}}$ 使末端 FVD 从 72.5 恶化至 202.7、清晰度偏离至 1.32；去掉 $\mathcal{L}_{\text{ctx}}$ 使末端 CLIP-FD 从 43.0 升至 80.4、FVD 升至 130.0；去掉 $\mathcal{L}_{\text{ins}}$ 则削弱回放保真度与块边界连续性（PSNR 降至 20.3 dB、闪烁升至 1.20）。
+		</p>
+
+		<div class="table-card">
+			<div class="table-header">
+				<span>表 6：损失权重消融（MiniWorld on Sekai，视频质量统计自第 2,997–4,001 帧）</span>
+				<span>Paper Table 6</span>
+			</div>
+			<div class="table-scroll">
+				<table>
+					<thead>
+						<tr>
+							<th rowspan="2">Weights $(\lambda_{\text{ins}}, \lambda_{\text{ctx}}, \lambda_{\text{real}})$</th>
+							<th colspan="4">Video Quality</th>
+							<th colspan="2">Action Response</th>
+						</tr>
+						<tr>
+							<th>CLIP-FD &darr;</th><th>FVD &darr;</th><th>Sharpness</th><th>Flicker &darr;</th>
+							<th>Yaw $r$ &uarr;</th><th>Gain (%)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr class="ours-row">
+							<td><strong>(1, 1, 1)</strong></td>
+							<td><strong>232.2</strong></td><td><strong>485.0</strong></td><td><strong>0.78</strong></td><td><strong>0.99</strong></td>
+							<td><strong>0.91</strong></td><td><strong>89.3</strong></td>
+						</tr>
+						<tr><td>(2, 1, 1)</td><td>335.6</td><td>665.7</td><td>0.27</td><td>1.33</td><td>0.66</td><td>25.0</td></tr>
+						<tr><td>(0.5, 1, 1)</td><td>332.9</td><td>793.0</td><td>0.57</td><td>1.29</td><td>0.71</td><td>43.4</td></tr>
+						<tr><td>(1, 2, 1)</td><td>381.8</td><td>880.9</td><td>0.25</td><td>1.51</td><td>0.55</td><td>13.5</td></tr>
+						<tr><td>(1, 0.5, 1)</td><td>294.2</td><td>638.5</td><td>0.22</td><td>1.26</td><td>0.68</td><td>29.9</td></tr>
+						<tr><td>(1, 1, 2)</td><td>393.3</td><td>893.3</td><td>0.30</td><td>1.37</td><td>0.68</td><td>29.4</td></tr>
+						<tr><td>(1, 1, 0.5)</td><td>384.5</td><td>854.1</td><td>0.17</td><td>1.48</td><td>0.50</td><td>14.8</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<p>
+			表 6 表明，将三项权重均设为 1 时整体表现最为均衡：一旦将任意单项权重调整至 0.5 或 2，末端 FVD 便会从 485.0 升至至少 638.5，闪烁显著加剧，且第 3,581 帧的转向增益由 89.3% 大幅下滑至 13.5%–43.4%。这说明动作控制、场景外观锚定与感知结构真实性三者之间存在紧密耦合，借助自归一化使三项保持同量级平衡是联合后训练稳定收敛的关键。
+		</p>
+
+		<!-- Section 5 -->
+		<h2 id="sec-limitations">5. 局限性与讨论</h2>
+
+		<p>
+			Fréchet Forcing 有效抑制了长时程分布漂移与曝光崩溃，但极端展开长度下的视觉保真度仍然受制于底层骨干模型自身的表征容量与局部细节建模能力。由于统计监督本身与具体网络架构解耦（model-agnostic），将这一后训练框架接入更强的视频基座模型，并结合更细粒度的空间感知特征或显式几何/记忆约束，是进一步消除局部伪影并拓展长程空间一致性的自然方向。
+		</p>
+
+		<!-- References & Citation -->
+		<h2 id="sec-references">参考文献与引用</h2>
+
+		<ul class="references">
+			<li>[5] B. Chen et al., “Diffusion Forcing: Next-Token Prediction Meets Full-Sequence Diffusion,” NeurIPS, 2024.</li>
+			<li>[6] J. Cui et al., “Self-Forcing++: Towards Minute-Scale High-Quality Video Generation,” ICLR, 2026.</li>
+			<li>[7] C. Gao et al., “Rollout-Marginal Distillation for Long-Horizon Autoregressive Video Generation,” arXiv:2609.37925, 2026.</li>
+			<li>[8] Z. Gao et al., “Infinite Worlds with Versatile Interactions (LingBot-World 2.0),” arXiv:2607.07534, 2026.</li>
+			<li>[10] Y. Guo et al., “End-to-End Training for Autoregressive Video Diffusion via Self-Resampling,” ECCV, 2026.</li>
+			<li>[13] J. Huang et al., “LIVE: Long-Horizon Interactive Video World Modeling,” ICML, 2026.</li>
+			<li>[14] X. Huang et al., “Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion,” NeurIPS, 2025.</li>
+			<li>[15] A. Khazatsky et al., “DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset,” RSS, 2024.</li>
+			<li>[19] W. Li et al., “Stable Video Infinity: Infinite-Length Video Generation with Error Recycling,” ICLR, 2026.</li>
+			<li>[20] Z. Li et al., “Sekai: A Video Dataset Towards World Exploration,” NeurIPS, 2025.</li>
+			<li>[21] Y. Lipman et al., “Flow Matching for Generative Modeling,” ICLR, 2023.</li>
+			<li>[22] K. Liu et al., “Rolling Forcing: Autoregressive Long Video Diffusion in Real Time,” ICLR, 2026.</li>
+			<li>[23] X. Liu et al., “Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow,” ICLR, 2023.</li>
+			<li>[24] M. Oquab et al., “DINOv2: Learning Robust Visual Features without Supervision,” TMLR, 2024.</li>
+			<li>[26] R. Po et al., “BAgger: Backwards Aggregation for Mitigating Drift in Autoregressive Video Diffusion Models,” CVPR, 2026.</li>
+			<li>[27] A. Radford et al., “Learning Transferable Visual Models from Natural Language Supervision,” ICML, 2021.</li>
+			<li>[30] T. Unterthiner et al., “Towards Accurate Generative Models of Video: A New Metric &amp; Challenges,” arXiv:1812.01717, 2018.</li>
+			<li>[32] J. Wang et al., “VGGT: Visual Geometry Grounded Transformer,” CVPR, 2025.</li>
+			<li>[33] H. Wu et al., “Exploring Video Quality Assessment on User Generated Contents from Aesthetic and Technical Perspectives (DOVER),” ICCV, 2023.</li>
+			<li>[35] J. Yang et al., “Representation Fréchet Loss for Visual Generation,” arXiv:2604.28190, 2026.</li>
+			<li>[37] S. Yang et al., “LongLive: Real-Time Interactive Long Video Generation,” ICLR, 2026.</li>
+			<li>[38] Y. Yang et al., “AR Forcing: Towards Long-Horizon Robot Navigation World Model,” arXiv:2605.31314, 2026.</li>
+			<li>[39] T. Yin et al., “Improved Distribution Matching Distillation for Fast Image Synthesis,” NeurIPS, 2024.</li>
+			<li>[40] T. Yin et al., “One-Step Diffusion with Distribution Matching Distillation,” CVPR, 2024.</li>
+			<li>[43] Y. Zhao et al., “MiniWorld: Democratizing the Training of Video World Models from Scratch,” arXiv:2608.01127, 2026.</li>
+		</ul>
+
+		<div class="citation-box">
+			<button class="copy-btn" type="button" id="copyBibtex">复制 BibTeX</button>
+			<pre><code id="bibtexCode">@article{hou2026frechetforcing,
+  title   = {Fr{\'e}chet Forcing: Distribution-Level Supervision for Long-Horizon Streaming World Models},
+  author  = {Hou, Xuehan and Zhao, Yian and Yan, Yu and Guo, Hongcan and Zhao, Xiaoyan and Liu, Chang and Zhang, Jian and Chen, Jie},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+		</div>
+
+		<footer class="article-footer">
+			<span>作者：Yian Zhao &middot; <a href="../">&larr; 返回博客列表</a></span>
+			<span>
+				<a href="https://arxiv.org/abs/2610.25666v2" target="_blank" rel="noopener">Paper</a> &middot;
+				<a href="../../Frechet_Forcing/" target="_blank" rel="noopener">项目主页</a> &middot;
+				<a href="https://github.com/Zhao-Yian/Frechet_Forcing" target="_blank" rel="noopener">GitHub</a> &middot;
+				<a href="https://huggingface.co/zhaoyian01/Frechet_Forcing" target="_blank" rel="noopener">Hugging Face</a>
+			</span>
+		</footer>
+	</article>
+</div>
+
+<!-- Image Zoom Modal -->
+<dialog class="lightbox" id="imageModal" aria-label="论文插图放大查看">
+	<div class="lightbox-bar">
+		<div class="lightbox-title" id="imageModalTitle"></div>
+		<button class="lightbox-btn" type="button" id="imageModalClose">关闭</button>
+	</div>
+	<div class="lightbox-body">
+		<img id="imageModalImg" src="" alt="">
+	</div>
+</dialog>
+
+<!-- Video Modal -->
+<dialog class="lightbox" id="videoModal" aria-label="视频展开详情">
+	<div class="lightbox-bar">
+		<div>
+			<span class="lightbox-sub" id="videoModalSub"></span>
+			<div class="lightbox-title" id="videoModalTitle"></div>
+		</div>
+		<div class="lightbox-actions">
+			<button class="lightbox-btn" type="button" id="videoModalPrev">&larr; 上一条</button>
+			<button class="lightbox-btn" type="button" id="videoModalNext">下一条 &rarr;</button>
+			<button class="lightbox-btn" type="button" id="videoModalClose">关闭</button>
+		</div>
+	</div>
+	<div class="lightbox-body">
+		<video id="videoModalPlayer" controls autoplay muted loop playsinline></video>
+	</div>
+</dialog>
+
+<script src="article.js"></script>
+</body>
+</html>
